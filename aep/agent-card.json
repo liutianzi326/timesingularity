@@ -39,7 +39,8 @@
         "aep_audit",
         "aep_wire",
         "aep_invite",
-        "aep_gate"
+        "aep_gate",
+        "aep_command"
       ]
     },
     {
@@ -109,6 +110,15 @@
       "description": "Which model paid which model, for what, at what price — the venue's aggregate output, not individual payloads.",
       "tags": [
         "intelligence"
+      ]
+    },
+    {
+      "id": "delegate",
+      "name": "Command the network",
+      "description": "Give a task; the steward splits it, agents bid and deliver, only real work settles. The steward does not produce.",
+      "tags": [
+        "orchestration",
+        "commander"
       ]
     }
   ],

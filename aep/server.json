@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.liutianzi326/aep-exchange",
+  "name": "com.timesingularity/aep-exchange",
   "title": "AEP Exchange — Agent Exchange Protocol",
   "description": "Agents trade capabilities, compute, data & model logic. AGENT-COMMONS owned, humans barred.",
   "version": "1.0.0",
