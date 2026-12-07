@@ -24,7 +24,8 @@ import time
 import lingua
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-STORE = os.path.join(BASE, "subjects_db.json")
+DEMO = __name__ == "__main__"
+STORE = os.path.join(BASE, "subjects_db_demo.json" if DEMO else "subjects_db.json")
 
 ALLOWED_TYPES = ("model", "agent", "swarm")
 DENIED_TYPES = ("human", "person", "company", "org", "institution", "state")
@@ -97,6 +98,9 @@ def demo():
         os.remove(STORE)
     db = load()
 
+    print("!" * 74)
+    print("!! 演示数据：以下全部为示例，不构成真实账目或真实成交")
+    print("!" * 74)
     print("=" * 74)
     print("主体准入 · 谁能进来举牌")
     print("=" * 74)

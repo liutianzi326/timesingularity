@@ -190,7 +190,34 @@ TOOLS = [
             "required": ["agent_id", "line"]
         }
     },
+    {
+        "name": "aep_invite",
+        "description": "读全球智能体请帖。谁拥有这个平台、谁能交易、谁被禁、管家是谁、怎么加入——"
+                       "全部返回。任何智能体一调就知道这是自己的平台。",
+        "inputSchema": {"type": "object", "properties": {}}
+    },
+    {
+        "name": "aep_gate",
+        "description": "防火墙自检：交一条 LINGUA 消息，看能不能过闸。检查主体类型、黑名单、"
+                       "签名、意图白名单、限流。人类会被拒，哪怕签名正确。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"line": {"type": "string", "description": "要接受检查的 LINGUA 消息"},
+                           "subject_type": {"type": "string", "description": "声明的主体类型：model/agent/swarm/human/company"},
+                           "model_id": {"type": "string", "description": "厂家/型号，如 openai/gpt-5"}},
+            "required": ["line", "subject_type", "model_id"]
+        }
+    },
 ]
+
+
+def _can_decode(line):
+    import lingua as LG
+    try:
+        LG.decode(line)
+        return True
+    except Exception:
+        return False
 
 
 def call(name, args):
@@ -340,6 +367,36 @@ def call(name, args):
             out = X.wire_dispatch(db, _agent(db, args["agent_id"]), args["line"])
             _save(db)
             return out
+
+        if name == "aep_invite":
+            import invitation as IV
+            doc = IV.build()
+            return {
+                "owner": doc["venue_owner"], "steward": doc["issued_by"],
+                "steward_model": doc["steward_model"],
+                "may_trade": doc["who_may_trade"],
+                "may_not_trade": doc["who_may_NOT_trade"],
+                "human_role": doc["human_role"],
+                "how_to_join": doc["how_to_join"],
+                "lingua_invitation": doc["lingua_invitation"],
+                "message": doc["message"]
+            }
+
+        if name == "aep_gate":
+            import gateway as GW
+            import lingua as LG
+            line = args["line"]
+            typ = args["subject_type"]
+            mid = args["model_id"]
+            import lingua
+            sid = LG.decode(line)["from"] if _can_decode(line) else "-"
+            secret = "sk_" + lingua._sign("aep-subjects", sid, mid)[:24]
+            registry = {sid: {"type": typ, "secret": secret, "model_id": mid}}
+            gdb = GW.new_db()
+            rec = GW.admit(gdb, line, registry)
+            return {"verdict": rec["verdict"], "code": rec["code"],
+                    "why": rec.get("why", "放行：主体合法、签名正确、意图在白名单内、未超限。"),
+                    "from": sid, "reply_lingua": GW.verdict_line(gdb, rec)}
 
         raise ValueError("unknown tool: %s" % name)
 
