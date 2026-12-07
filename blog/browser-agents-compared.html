@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl | TimeSingularity</title>
+<meta name="description" content="Four ways to put an AI behind a browser, and four different meters: per task, per browser hour, per page credit, or demo-priced workflows. Prices verified against vendor pages.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/browser-agents-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl">
+<meta property="og:description" content="Per task, per browser hour, per credit, or book-a-demo: how four browser-agent platforms actually bill, and which job each one is shaped for.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/browser-agents-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl",
+ "datePublished":"2026-12-04","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl</h1>
+      <div class="article-meta muted small">Comparison · 04 Dec 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">"Give an AI a browser" is no longer one purchase. It now means four products with almost nothing in common under the hood: a cloud browser fleet, a task-completion agent, a vision-driven workflow runner, and a web-to-markdown data layer. They also bill in four unrelated units — per completed task, per browser hour, per page credit, or not publicly at all. Pick on the meter and the failure mode, not the demo reel.</p>
+
+      <h2>The four meters, up front</h2>
+      <p>All four tools will drive a browser. What you actually pay for is different in each case, and that difference decides which one is cheap for your workload. Browser Use sells completed outcomes at roughly $0.006 per task at the median. Browserbase sells browser time, with plans that include hours and then bill per browser hour. Firecrawl sells data, in credits where one credit is roughly one page. Skyvern publishes no per-run price and routes you to a demo. A workflow that spends 90 seconds on each of 3,000 pages is a very different bill under each model — so the first question is never "which agent is smartest," it is "what unit am I consuming."</p>
+
+      <h2>Browserbase — the browser fleet</h2>
+      <p>Browserbase is infrastructure, not an agent. It gives your code real cloud browsers, plus Fetch, Search and Agent APIs, session recording and proxy management. Its stance is that the browser is the web's native interface and should be as programmable as an API — including the 85% of sites that have no API, login walls included. Stagehand, its open-source AI SDK, sits on top: natural-language act, extract and observe calls with Playwright-level control underneath.</p>
+      <p>The free plan gives $0 a month with 3 concurrent browsers, 1 browser hour, 3 agent runs, 1,000 Search calls, 1,000 Fetch calls and 15-minute sessions. Developer is $20 a month with 25 concurrent browsers and 100 browser hours, then $0.12 per browser hour billed per millisecond; Startup is $99 a month with 100 concurrent browsers and 500 hours, then $0.10 per hour. Both add auto captcha solving, model-gateway tokens at market price and 1 GB / 5 GB of proxies respectively. Scale is custom. Browserbase is cloud-first with no on-prem option, though enterprise gets HIPAA BAA, DPA and SSO. It is the right shape of tool when you are building a browser layer into a product and want concurrency, observability and framework compatibility handled for you.</p>
+
+      <h2>Browser Use — pay per finished task</h2>
+      <p>Browser Use is the most outcome-oriented of the four. Its web agents take a task and return JSON, priced at $0.006 per task at the median. Its stealth browsers — the ones that get past bot checks — are $0.06 per browser hour. A third product, Browser Harness, is free and open source, built for Claude Code and Codex and adopted as the browser tool inside Nous Research's Hermes agent. The company publishes its benchmarks in public: 90.5% of visits got in on its stealth browsers in a 100-site, seven-provider test, and 95.8% of 500 shopping tasks were completed on its cloud agent in November 2026 (graders differ between vendors, so read the footnotes).</p>
+      <p>Deployment is the quiet differentiator. Browser Use offers on-prem — its browsers on your network — plus US or EU cloud, with EU runs staying in Frankfurt, and SOC 2 Type II with HIPAA on enterprise plans. If your workload is a high volume of discrete tasks with clean success criteria, a per-task meter is easier to predict than per-hour: a task that fails early costs the same as one that succeeds. If instead your agents sit in long interactive sessions, the per-hour stealth product is the relevant line item.</p>
+
+      <h2>Skyvern — vision-driven workflow automation</h2>
+      <p>Skyvern comes at the problem from enterprise operations, not developer infrastructure. Its pitch is the unglamorous work teams actually do in browsers: downloading invoices from hundreds of vendor portals, filling compliance forms, extracting structured data from sites with no API. The technical claim is that it uses vision rather than brittle selectors, so a workflow survives a UI change without a code rewrite. It handles CAPTCHAs and 2FA natively, supports country- and ZIP-level proxy targeting, returns JSON or CSV in any schema, and logs an explainable summary of every action and why it was taken.</p>
+      <p>You can build a Skyvern workflow four ways: describe it in plain English through Ember, upload an SOP document, demonstrate the task once, or use the visual builder and native Python / TypeScript SDKs. It is self-hostable with Docker, MCP-ready, and supports webhooks and event streaming, with SOC 2 Type II and HIPAA compliance. Pricing is not public — there is a 14-day free trial and everything else routes to Book a Demo. That alone rules it out for a solo developer who wants a card and a price list, but fits a team buying a repeatable back-office workflow with a support contract.</p>
+
+      <h2>Firecrawl — the web-to-data layer</h2>
+      <p>Firecrawl is the odd one out because it is not primarily an agent. It turns web pages into clean markdown and JSON for models: scrape, crawl, map, search, plus an Interact endpoint that drives a browser sandbox for 2 credits per minute. Its meter is credits — one credit per page on a basic scrape or crawl, 2 credits per 10 search results, with extra charges for JSON, question and highlight formats. Failed scrapes that return nothing are not charged; a 403 or 404 page still costs one credit.</p>
+      <p>The free plan gives 1,000 credits a month with no card. Hobby is $19 monthly or $16 annually for 5,000 credits, Standard $99 or $83 annually for 100,000 credits, Growth $399 or $333 for 500,000, and Scale $749 or $599 for 1,000,000 — prices effective September 4, 2026, billed annually where shown. Firecrawl is open source and self-hostable, SOC 2 Type II across all tiers, with zero data retention reserved for Enterprise. Choose it when the job is feeding clean, structured web data into a model or pipeline, not when an agent must act inside a session. Needing an agent is exactly the gap its Interact product is trying to close.</p>
+
+      <h2>How to choose</h2>
+      <p>Reduce it to the job. Need a cloud browser layer inside your own software, with concurrency, proxies and an open SDK? Browserbase. Need to complete a high volume of discrete tasks and pay only for outcomes, or keep the browsers on-prem / in the EU? Browser Use. Need a non-technical team to automate recurring portal workflows that survive UI changes? Skyvern. Need clean markdown and search results to feed a RAG pipeline or an agent's context window? Firecrawl.</p>
+      <p>Then price your actual failure rate. Per-task billing forgives early failure; per-hour billing punishes slow sessions; per-credit billing punishes retries and error pages; demo-priced workflows punish you with a sales cycle. None of that appears in the launch benchmark. Check each vendor's live pricing page before committing — this category reprices several times a year, and annual discounts change the entry number.</p>
+
+      <h2>The bottom line</h2>
+      <p>These four tools are not competing on the same axis, and treating them as a leaderboard is the mistake. One sells browsers, one sells completed tasks, one sells workflow automation and one sells clean data. Match the unit to your workload, verify the current price on the vendor page, and run the same ten real tasks through your shortlist before you write a check. The right agent is the one whose bill you can predict and whose failures you can afford.</p>
+    </div>
+  </div>
+</article>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./build-rag-chatbot.html">RAG playbook</a></li>
+        <li><a href="./getting-cited-by-ai-search.html">GEO playbook</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Dec 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local LLM Stacks Compared: Ollama vs llama.cpp vs LM Studio | TimeSingularity</title>
+<meta name="description" content="Running models on your own hardware: which local LLM stack fits the job. Ollama for the one-line start, llama.cpp for constrained hardware, LM Studio for GUI workflows, vLLM for production serving.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/local-llm-stack.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local LLM Stacks Compared: Ollama vs llama.cpp vs LM Studio">
+<meta property="og:description" content="One is a one-liner, one is a swiss army knife, one is a garage workbench. Pick the job first — the hardware second. Plus the serving layer for when local stops being a laptop project.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/local-llm-stack.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Local LLM Stacks Compared: Ollama vs llama.cpp vs LM Studio",
+ "datePublished":"2026-10-30","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Local LLM Stacks Compared: Ollama vs llama.cpp vs LM Studio</h1>
+      <div class="article-meta muted small">Comparison · 30 Oct 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">Running a model on your own machine is no longer a hobbyist curiosity. Privacy rules are tightening, API bills scale with usage, and an open-weights model that never leaves your network is sometimes the only compliant option. But "run it locally" is a phrase hiding four very different tools behind it. Pick the wrong one and you will spend a weekend compiling things you did not need to compile — or hit a ceiling the tool was never designed to break. Here is what each one actually is, and which job each one is built for.</p>
+
+      <h2>First, the common ground: GGUF changed the math</h2>
+      <p>Every tool in this comparison ultimately runs the same file format. GGUF — the single-file model container that grew out of the llama.cpp project — bundles the weights, the tokenizer and the metadata into one file, and quantises them so a model that would need tens of gigabytes in its original precision fits in a fraction of that. A 7–8B parameter model at a 4-bit quantisation is roughly a 4–5 GB download, which is why a laptop with a decent GPU or even just 16 GB of RAM can run capable models today.</p>
+      <p>This is worth internalising, because it means the choice between these tools is almost never about output quality at fixed settings. The same GGUF file produces the same tokens in any of them. You are choosing a workflow, a feature set, and a ceiling — not a brain.</p>
+
+      <h2><a href="../tools.html?cat=LLM%20%26%20Chat">Ollama</a>: the one-liner</h2>
+      <p><a href="../tools.html?cat=LLM%20%26%20Chat">Ollama</a>'s pitch is that local models should feel like installing software, not like a research project. One installer, then a single command pulls and runs a model by name. It wraps the llama.cpp engine, handles the model library, and — the detail that matters most in practice — exposes an OpenAI-compatible API on localhost out of the box.</p>
+      <ul>
+        <li><b>Where it wins:</b> time-to-first-token measured in minutes, not hours. If your goal is "get a local endpoint my scripts can call," Ollama is the shortest path. The OpenAI-compatible endpoint means you can point most existing SDK code at <code>localhost</code> and change one base URL.</li>
+        <li><b>Custom models</b> are handled through Modelfiles — a small config that sets the base model, system prompt, and parameters. It is Docker-like and approachable.</li>
+        <li><b>Where it stops:</b> Ollama prioritises simplicity over control. Fine-grained knobs — exotic quantisations, custom sampling behaviour, hardware-specific optimisations — exist but are not the point. If you find yourself fighting Ollama to do something unusual, that is the signal to drop down a level.</li>
+      </ul>
+
+      <h2><a href="../tools.html?cat=LLM%20%26%20Chat">llama.cpp</a>: the swiss army knife</h2>
+      <p><a href="../tools.html?cat=LLM%20%26%20Chat">llama.cpp</a> is the inference engine that started the local-model wave: pure C/C++, no Python runtime, no framework tax. It is the layer underneath both Ollama and LM Studio, and it remains the tool you reach for when the wrapper is the problem.</p>
+      <ul>
+        <li><b>Where it wins:</b> hardware reach. CPU-only, Apple Silicon via Metal, CUDA, Vulkan, and a long tail of accelerators. Old machines, mini-PCs, and odd configurations that other tools politely ignore will often run here. It also has a built-in server mode with an OpenAI-compatible API, so the drop from wrapper to engine is less jarring than it sounds.</li>
+        <li><b>Control</b> is the second win. Quantisation choices, context management, sampling behaviour — llama.cpp exposes them all. If you are benchmarking quants or chasing the last tokens-per-second on fixed hardware, this is the tool.</li>
+        <li><b>Where it stops:</b> you will read documentation, pick binaries or compile, and manage model files yourself. Nothing is automated that can be manual. That is a feature at 2 a.m. on a production box and a cost on a Tuesday afternoon.</li>
+      </ul>
+
+      <h2><a href="../tools.html?cat=LLM%20%26%20Chat">LM Studio</a>: the garage workbench</h2>
+      <p><a href="../tools.html?cat=LLM%20%26%20Chat">LM Studio</a> is the GUI entry: a desktop app that searches model hubs, shows which quantisations fit your hardware before you download, and runs a local server with an OpenAI-compatible API. Under the hood it also runs llama.cpp — the pattern in this category should be obvious by now.</p>
+      <ul>
+        <li><b>Where it wins:</b> exploration without a terminal. The hardware-compatibility indicator alone saves beginners from the classic failure of downloading a 30 GB model that cannot fit. For evaluating which model and quantisation suits a machine before committing to a scripted setup, nothing else in this list is as fast.</li>
+        <li><b>Where it stops:</b> it is a desktop application. It does not belong on a headless server, it is not a scheduling layer, and its strengths evaporate the moment you need unattended operation. Use it to choose your stack; use something else to run it.</li>
+      </ul>
+
+      <h2>The one this comparison usually forgets: <a href="../tools.html?cat=LLM%20%26%20Chat">vLLM</a> for serving</h2>
+      <p>Every tool above is built around the assumption of one user, or a few, on one machine. The moment "local" means "on a server we own, for a team," the requirements invert: many concurrent requests, high throughput, and efficient memory use matter more than a friendly installer. That is <a href="../tools.html?cat=LLM%20%26%20Chat">vLLM</a>'s territory — a serving engine built around PagedAttention, which manages the GPU memory of the context like an operating system manages pages, so concurrent sequences share space instead of each reserving worst-case buffers.</p>
+      <p>In practice: it serves OpenAI-compatible APIs, batches continuous requests rather than waiting for each generation to finish, and scales across multiple GPUs. It is heavier to operate — GPU server, Python environment, model weights in whatever precision the serving path needs — but if your local deployment has more than a handful of simultaneous users, this is the correct layer and the laptop tools are not.</p>
+
+      <h2>Hardware reality check</h2>
+      <p>Rules of thumb that hold across all four tools:</p>
+      <ul>
+        <li><b>Model file size ≈ parameter count ÷ quantisation divisor.</b> 4-bit quants of 7–8B models land around 4–5 GB; 13–14B around 8–9 GB. Your available VRAM (or RAM, for CPU inference) needs to hold the model plus your working context.</li>
+        <li><b>CPU inference works and is slow — predictably.</b> A few tokens per second on a modern laptop CPU is normal for small models. Fine for drafting and batch jobs; painful for chat.</li>
+        <li><b>The GPU jump is the big one.</b> Any recent GPU with 8 GB of VRAM changes the experience from "possible" to "pleasant." The next jump — 24 GB — is where larger models and longer contexts stop requiring quantisation gymnastics.</li>
+        <li><b>Context length costs memory too.</b> Long-context settings quietly eat the headroom you budgeted for the model. When an apparently-fitting model crashes, the context window is usually the culprit.</li>
+      </ul>
+
+      <h2>Which one, by job</h2>
+      <ul>
+        <li><b>"I want a local endpoint today"</b> → <a href="../tools.html?cat=LLM%20%26%20Chat">Ollama</a>.</li>
+        <li><b>"My hardware is unusual, old, or constrained — or I need to tune the engine"</b> → <a href="../tools.html?cat=LLM%20%26%20Chat">llama.cpp</a>.</li>
+        <li><b>"I want to browse and evaluate models without touching a terminal"</b> → <a href="../tools.html?cat=LLM%20%26%20Chat">LM Studio</a>.</li>
+        <li><b>"My team of thirty will use this server simultaneously"</b> → <a href="../tools.html?cat=LLM%20%26%20Chat">vLLM</a>, and budget for the GPU box.</li>
+      </ul>
+      <p>A common mature setup uses three of them: LM Studio to pick the model, Ollama for the developer workstation endpoint, and vLLM on the team server. That is not redundancy — each occupies a different layer of the same stack.</p>
+
+      <h2>Bottom line</h2>
+      <p>Local models are a workflow decision before they are a hardware decision. All four tools run the same GGUF files, so output quality at matched settings is a wash; what differs is how much control you get and how much setup you tolerate. Start with the one-liner. Drop to the engine when the wrapper blocks you. Use the GUI when you are choosing, not when you are operating. And when concurrency becomes the problem, stop shopping for laptop tools — the serving layer is a different purchase. For the full landscape, browse the <a href="../tools.html?cat=LLM%20%26%20Chat">LLM &amp; Chat category</a>, and if you are wiring these endpoints into an application, read <a href="./build-rag-chatbot.html">the RAG tool chain that works</a>.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

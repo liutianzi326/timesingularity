@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal Coding Agents Compared: Claude Code vs Aider vs OpenCode | TimeSingularity</title>
+<meta name="description" content="Three terminal agents, three very different bets: a paid model bundle, a git-native change log, and an open client you point at any provider. How to choose in ten minutes.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/terminal-coding-agents.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Terminal Coding Agents Compared: Claude Code vs Aider vs OpenCode">
+<meta property="og:description" content="You are not choosing a chat box. You are choosing who owns the model, the diff, and the bill.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/terminal-coding-agents.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Terminal Coding Agents Compared: Claude Code vs Aider vs OpenCode",
+ "datePublished":"2026-10-19","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Terminal Coding Agents Compared: Claude Code vs Aider vs OpenCode</h1>
+      <div class="article-meta muted small">Comparison · 19 Oct 2026 · 11 min read</div>
+
+      <p class="muted" style="font-size:18px">The IDE editor war is mostly settled, and the interesting fighting has moved to the terminal. Three agents now define the category: Claude Code, which sells you a model and a workflow together; Aider, which treats git as the interface; and OpenCode, which is an open client that refuses to be tied to any one provider. They look similar when you type a prompt. They diverge completely in who owns the model, what the diff looks like, and who gets the bill.</p>
+
+      <h2>The three questions that actually decide it</h2>
+      <p>Feature lists in this category are noise — every agent reads files, plans, edits, runs tests. Only three properties change your week:</p>
+      <ul>
+        <li><b>Model ownership.</b> Does the tool bundle a model, or do you bring a key? This decides your bill, your rate limits, and whether your code leaves your machine to one vendor or any vendor you choose.</li>
+        <li><b>How changes are reviewed.</b> Some agents write straight to disk; others produce a commit you can inspect, revert, or bisect. The second is far more forgiving when the agent is wrong.</li>
+        <li><b>Where it runs.</b> A laptop, a container, a CI job. An agent that assumes an interactive session behaves differently when nothing is watching.</li>
+      </ul>
+      <p>Answer those three for your own team and the vendor choice mostly makes itself.</p>
+
+      <blockquote>An agent is only as good as your ability to undo it. Reviewability is not a nice-to-have; it is the feature that lets you run the agent on something that matters.</blockquote>
+
+      <h2>Claude Code — the bundled workflow</h2>
+      <p><a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> is the most opinionated of the three. You pay for a plan, you get an agent with a tool set tuned to the model it runs on, and the product's defaults are tuned for large, multi-file changes: it will read widely, plan, then edit across a dozen files. That is exactly the shape of work most people avoid doing by hand — migrations, library upgrades, renaming a concept through a codebase.</p>
+      <p><b>Strength:</b> the highest ceiling on hard, wide-reaching refactors, because the tooling and the model are co-designed. Very little setup before the first useful change. <b>Weakness:</b> you are on one vendor's pricing and rate limits, and the per-token cost of a long session is real. Teams that fire off many parallel agents feel this first, because the bill scales with how much context each agent pulls in.</p>
+      <p><b>Pick it if</b> your work is dominated by large, well-scoped refactors and you would rather pay for a tuned experience than assemble one.</p>
+
+      <h2>Aider — git as the interface</h2>
+      <p><a href="https://aider.chat" target="_blank" rel="noopener">Aider</a> is the oldest idea done well: a terminal pair-programmer that edits files and commits each change with a generated message. You bring your own API key, so the model is your choice and your cost. The design bet is that the git log is the review surface — every agent turn becomes a commit you can read as a diff, amend, or throw away.</p>
+      <p>That single decision changes the failure mode. With a direct-to-disk agent, a bad run is a mess you clean up by hand. With Aider, a bad run is a commit you drop. It also makes the agent usable in places where you need an audit trail — a shared repo, a regulated codebase, a team that reviews everything.</p>
+      <p><b>Strength:</b> reviewability and model flexibility, with a workflow that survives being wrong. <b>Weakness:</b> it expects you to know which files matter — you add them to the session explicitly — so it rewards users with a mental model of the repository and punishes people who want the agent to figure that out. The interface is also unapologetically a terminal; there is no rich UI to fall back on.</p>
+      <p><b>Pick it if</b> you already treat commits seriously, you want to swap models per task, or you need to run the agent somewhere the output must be inspectable afterwards.</p>
+
+      <h2>OpenCode — the open client</h2>
+      <p><a href="https://opencode.ai" target="_blank" rel="noopener">OpenCode</a> is the newest of the three and the least interested in owning your stack. It is an open-source agent that runs in the terminal, as a desktop app, or as an IDE extension, and it connects to a long list of providers — including local models — or lets you log in with an existing subscription you already pay for. It also loads language servers so the model gets real type information rather than guessing from filenames.</p>
+      <p><b>Strength:</b> the most flexible of the three on model and environment, with no lock-in on cost. Multi-session support means parallel work on the same project is a first-class flow rather than something you hack around. <b>Weakness:</b> flexibility is configuration. You will spend an afternoon on provider setup, and the quality of your results tracks the model you point it at — the tool will not save you from a weak one. Because it is young and moving fast, expect the occasional rough edge.</p>
+      <p><b>Pick it if</b> you want to route between providers, run local models for sensitive repos, or simply refuse to have your editor's capability decided by one vendor's roadmap.</p>
+
+      <h2>Where the IDE tools still win</h2>
+      <p>None of these replace an AI-native editor for small, in-flow edits. <a href="https://cursor.com" target="_blank" rel="noopener">Cursor</a> remains the better tool when the task is "change this function while I look at it", because the feedback loop is faster than describing the change in prose. Terminal agents are for work that is too big to hold in your head: the moment you are editing more than three files from memory, the terminal wins. <a href="https://github.com/features/copilot" target="_blank" rel="noopener">GitHub Copilot</a> still wins on procurement — if your organisation needs an approved vendor with existing contracts, that constraint decides the tool before any technical argument does.</p>
+
+      <h2>Side by side</h2>
+      <ul>
+        <li><b>Model choice:</b> OpenCode and Aider let you choose per task. Claude Code bundles its own.</li>
+        <li><b>Default review surface:</b> Aider commits each change. Claude Code and OpenCode edit files, with git left to you.</li>
+        <li><b>Setup time:</b> Claude Code is minutes to a first useful edit. OpenCode is an afternoon. Aider sits in between.</li>
+        <li><b>Cost shape:</b> Claude Code is a subscription with rate limits. Aider and OpenCode are raw API spend, which is cheaper for light use and more volatile for heavy use.</li>
+        <li><b>Best at:</b> Claude Code at wide refactors, Aider at auditable changes, OpenCode at flexibility and local models.</li>
+      </ul>
+      <p>Pricing and plan limits in this category change often enough that any table — including this one — is a snapshot. Check the vendor pages before you budget, and assume the numbers will move within a quarter.</p>
+
+      <h2>A workflow that works with all three</h2>
+      <p>The tool matters less than the loop you run it in. This sequence survives whichever agent you pick:</p>
+      <ul>
+        <li><b>Start from a clean tree.</b> An agent on top of uncommitted work turns every mistake into a judgement call about which changes were yours.</li>
+        <li><b>Give it a written definition of done.</b> "Add pagination to the orders endpoint; keep the existing response shape; tests must pass" produces far better runs than "fix the API".</li>
+        <li><b>Cap the blast radius.</b> Name the directories it may touch. An agent that can edit the whole repo will eventually edit the whole repo.</li>
+        <li><b>Read the diff.</b> All of it. The cost of skipping this shows up weeks later, and it is always more expensive than the ten minutes you saved.</li>
+        <li><b>Keep the tests as the gate.</b> If your test suite is weak, no agent choice will save you — it will just produce confident wrong code faster.</li>
+      </ul>
+
+      <h2>Security and the repo you point it at</h2>
+      <p>Every one of these tools reads your source code and sends it, in whole or in part, to a model provider. For personal projects that is unremarkable. For a repository with customer data, credentials in config files, or licensed third-party code, it is a legal question, not a preference. Two practical rules: check the provider's training and retention terms before the first run, and prefer a local model via OpenCode for anything you would not paste into a public issue tracker. Also be careful with agent permissions — an agent that can run shell commands on your machine inherits every permission your user account has, including the ones you forgot about.</p>
+
+      <h2>Bottom line</h2>
+      <p>If you want the shortest path to a working agent, buy Claude Code and accept the vendor. If you want to see every change as a commit and keep model choice open, start with Aider. If you need to route between providers or run models locally, OpenCode is the only one of the three that is built for that. Running all three is not a strategy — pick one for the repository you are actually working in, and spend the saved time learning its edges.</p>
+      <p>Browse the rest of the <a href="../tools.html?cat=Code">coding category</a>, or read <a href="./ai-coding-tools-compared.html">Cursor vs Claude Code vs Copilot</a> for the IDE-side comparison.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

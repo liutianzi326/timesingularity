@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor vs Claude Code vs Copilot: Which One Pays For Itself | TimeSingularity</title>
+<meta name="description" content="We ran the same three tasks through Cursor, Claude Code, and GitHub Copilot. Same greenfield page, same 12-file refactor, same unknown bug - here is what each one is actually worth per seat.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-coding-tools-compared.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cursor vs Claude Code vs Copilot: Which One Pays For Itself">
+<meta property="og:description" content="Same three tasks, three coding assistants. A practical comparison of speed, multi-file editing, and cost per seat.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-coding-tools-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Cursor vs Claude Code vs Copilot: Which One Pays For Itself",
+ "datePublished":"2026-10-07","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Cursor vs Claude Code vs Copilot: Which One Pays For Itself</h1>
+      <div class="article-meta">Comparison · 2026-10-07</div>
+
+      <p class="muted" style="font-size:18px;font-style:italic">Three tools, three tasks, and one question that actually matters: does the license earn back its seat price before the month is out? This is the comparison we run before we recommend a coding assistant to a team.</p>
+
+      <h2>Why "which is best" is the wrong question</h2>
+      <p>Coding assistants are not ranked on one axis. They differ on three: how much of your repository they can hold in context, whether they can run commands and read the results themselves, and what a seat costs once the whole team wants one. A tool that wins a line-completion benchmark can lose badly on a twelve-file refactor, and both can be beaten by a cheaper tool that simply loops your test suite until it goes green.</p>
+      <p>So instead of a feature grid, we ran the same three jobs through all three tools. Each job stresses a different part of the workflow: greenfield generation, multi-file editing, and diagnosis with zero prior context. The results below come from our own day-to-day use. Your mileage will track two things: how much of your codebase fits in context, and how good your test suite is. If you want the wider picture of how these pieces fit together, read <a href="./ai-agent-stack-2026.html">the 2026 agent stack</a> first.</p>
+
+      <h2>The three tasks</h2>
+      <h3>Task 1 - a greenfield settings page</h3>
+      <p>Build a settings page from a design and wire it to an existing API client. All three tools handle this, and the gap is small. GitHub Copilot is fastest on the mechanical parts - imports, form fields, a fetch call that matches your existing patterns - because it reads your open files as you type. Cursor is better when you want the whole page scaffolded at once and then refined inline with a diff you can accept hunk by hunk. Claude Code writes a complete page, then runs your dev server and your linter and fixes what breaks. For a greenfield page with no surprises, the cheapest tool is enough.</p>
+      <h3>Task 2 - a refactor across 12 files</h3>
+      <p>Rename a module, change an interface signature, and update every call site. This is where the tools separate. Copilot will help file by file, but you are still the one holding the map. Cursor's multi-file edit is strong here, especially with a clean codebase index, but a very large diff gets unwieldy to review in a single pass. Claude Code is the clear winner: it greps the repo, edits call sites in a loop, runs the build, and iterates until the compiler stops complaining. The caveat is review discipline, because an agent that can touch twelve files can also silently break twelve files. Run it on a branch, read the diff, then merge.</p>
+
+      <pre><code>git worktree add ../refactor -b refactor/billing-interface
+cd ../refactor
+claude "rename BillingClient to LedgerClient across the repo, update all
+call sites and tests, run the build, and report what still fails"</code></pre>
+
+      <p>Giving the agent its own worktree keeps it from stomping on your working tree while you keep doing something else. That one habit removes most of the anxiety around agentic edits.</p>
+      <h3>Task 3 - an unfamiliar bug</h3>
+      <p>A stack trace from a service you have never opened. Here the winning behaviour is not code generation, it is investigation: search the repo, read the failing test, form a hypothesis, and check it. Claude Code is best at this because it can run the test repeatedly and read terminal output. Cursor is close if you drive it, since you can paste the stack trace and select the relevant files. Copilot is weakest, because it depends on you to find the files before it can help.</p>
+
+      <blockquote>Rule of thumb: if a task touches more than five files, an agent that can run your tests and read the whole repo beats an editor that only sees the open buffer. Pay for the agent, not the autocomplete.</blockquote>
+
+      <h2>Cost per seat</h2>
+      <p>List prices move, so check the vendor page before you commit to a budget - we track the churn in <a href="./ai-tool-pricing-changes.html">how AI tool pricing keeps moving</a>. At the time of writing the shape of the pricing looks like this, and the pattern matters more than any single number:</p>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Individual</th><th>Team / Business</th><th>How it is metered</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GitHub Copilot</td><td>Pro ~$10/mo</td><td>Business ~$19/mo, Enterprise ~$39/mo</td><td>Flat seat plus premium-request caps</td></tr>
+          <tr><td>Cursor</td><td>Pro ~$20/mo</td><td>Business ~$40/mo</td><td>Seat plus metered "fast" requests after an allowance</td></tr>
+          <tr><td>Claude Code</td><td>Included with a ~$20/mo Claude plan; higher Max tiers cost more</td><td>Same seats, or bring your own API key</td><td>Seat with usage limits, then metered API tokens</td></tr>
+        </tbody>
+      </table>
+      <p>The asymmetry to notice: the editor tools charge a flat seat and then cap or meter the expensive fast requests, while the agent-first tool is easiest to buy as a seat and easiest to blow past into metered API usage on a heavy day. Budget the seat plus a usage cushion, and set a spend alert on day one. The live plans behind these numbers are listed in the <a href="../tools.html">full tool directory</a>.</p>
+
+      <h2>How to choose</h2>
+      <h3>What each tool does well</h3>
+      <ul>
+        <li><b>GitHub Copilot</b> - best inline completion and the lowest friction for a mixed team. Cheapest per seat, and the easiest to roll out if you already pay GitHub for everything else.</li>
+        <li><b>Cursor</b> - the best editor experience: a familiar base, fast multi-file edits, and a codebase index you can reason about. The natural upgrade for someone who lives inside the editor all day.</li>
+        <li><b>Claude Code</b> - best at repo-wide, multi-step work and anything that needs a terminal. Reach for it on refactors, migrations, and debugging, and it is the least intrusive if you like your current editor.</li>
+      </ul>
+      <p>None of these are exclusive. If you are still deciding what else belongs in the toolbox, the free tiers carry more weight than most people assume - see <a href="./ai-tool-free-tiers.html">what the free tiers actually give you</a>, and browse the <a href="../tools.html?cat=Code">coding tools in the directory</a>.</p>
+
+      <h3>Pick X if...</h3>
+      <ul>
+        <li><b>Pick Copilot</b> if your team is large, price-sensitive, mostly writing new code, and you want one vendor on the GitHub bill. It is also the easiest of the three to hand to a non-engineer.</li>
+        <li><b>Pick Cursor</b> if you are a solo developer or a small team that wants the best editor, does a lot of targeted multi-file editing, and wants to see every change as a reviewable diff.</li>
+        <li><b>Pick Claude Code</b> if your pain is legacy code, migrations, and bugs, and you are comfortable giving a tool a shell inside a sandbox. The seat costs more, but it replaces the work you would otherwise grind through by hand.</li>
+        <li><b>Run two</b> if budget allows: Copilot or Cursor for the typing, an agent for the thinking. That pairing is where most teams we watch quietly end up.</li>
+      </ul>
+
+      <h2>What to do this week</h2>
+      <ol>
+        <li>Write down your three most annoying recurring tasks, and pick the one that touches the most files.</li>
+        <li>Run it through each tool's free tier or trial on a throwaway branch. Measure time to a green build, not lines generated.</li>
+        <li>Open the pricing pages, read the current caps, and set a usage alert before you invite anyone else.</li>
+        <li>Keep the winner, cancel the rest, and add the winning command to your onboarding doc so new hires use it the same way.</li>
+      </ol>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://docs.cursor.com/" rel="noopener nofollow" target="_blank">Cursor documentation</a> - editor setup, indexing, and the agent workflow.</li>
+        <li><a href="https://docs.github.com/en/copilot" rel="noopener nofollow" target="_blank">GitHub Copilot documentation</a> - plans, premium requests, and org policy.</li>
+        <li><a href="https://docs.anthropic.com/en/docs/claude-code/overview" rel="noopener nofollow" target="_blank">Claude Code documentation</a> - terminal agent, permissions, and worktree usage.</li>
+      </ul>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

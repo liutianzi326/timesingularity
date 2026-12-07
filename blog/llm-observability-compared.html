@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Observability Compared: Langfuse vs LangSmith vs Braintrust vs Promptfoo | TimeSingularity</title>
+<meta name="description" content="Four ways to see what your LLM app is actually doing: open-source self-hosting, the LangChain-native platform, an eval-first SaaS, and a CI-native red-team scanner. Pricing, retention windows and the job each one owns.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/llm-observability-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Observability Compared: Langfuse vs LangSmith vs Braintrust vs Promptfoo">
+<meta property="og:description" content="Tracing, evals and red teaming are three different jobs. Pick the one you are actually missing — then check the retention window, because that is what quietly costs money.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/llm-observability-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"LLM Observability Compared: Langfuse vs LangSmith vs Braintrust vs Promptfoo",
+ "datePublished":"2026-11-03","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>LLM Observability Compared: Langfuse vs LangSmith vs Braintrust vs Promptfoo</h1>
+      <div class="article-meta muted small">Comparison · 03 Nov 2026 · 10 min read</div>
+
+      <p class="muted" style="font-size:18px">A traditional APM stack will tell you a request took 900ms and returned 200. It will not tell you that the answer was wrong, that the model ignored the retrieved context, or that a prompt edit last Tuesday quietly halved your pass rate. LLM observability exists because the failure mode of a language model is semantic, and semantic failures do not raise exceptions. Four platforms dominate the space, and they are not interchangeable: one is an open-source tracing server, one is a platform for LangChain's stack, one is eval-first with an unusually generous free tier, and one is a security scanner that happens to run evals. Pick the job you are missing, not the logo you have seen most.</p>
+
+      <h2>Three jobs people lump together</h2>
+      <p>Before comparing vendors, separate the work. Almost every "we need observability" request is really one of these three:</p>
+      <ul>
+        <li><b>Tracing.</b> Record every LLM call, tool call and retrieval step as a tree, with tokens, cost and latency attached. The question it answers: <i>why did this request produce that output?</i></li>
+        <li><b>Evaluation.</b> Run a dataset of inputs through your chain and score the outputs — with code assertions, LLM-as-judge, or human annotation. The question: <i>did this change make things better or worse?</i></li>
+        <li><b>Red teaming.</b> Attack your own app before someone else does: injections, jailbreaks, data leakage, unsafe tool use. The question: <i>what can be made to go wrong?</i></li>
+      </ul>
+      <p>All four tools on this list touch all three, but each is genuinely good at one. That asymmetry is the entire decision.</p>
+
+      <h2>The four contenders</h2>
+      <ul>
+        <li><a href="../tools.html?cat=Data">Langfuse</a> — open-source (self-host free) tracing and eval platform, now part of ClickHouse. The default choice when data cannot leave your infrastructure.</li>
+        <li><a href="../tools.html?cat=Data">LangSmith</a> — the LangChain team's platform: tracing, evals, plus deployment of LangGraph agents. Tightest fit if your app is already LangChain or LangGraph.</li>
+        <li><a href="../tools.html?cat=Data">Braintrust</a> — eval-first SaaS with tracing attached. Strongest on experiment comparison and dataset-driven iteration.</li>
+        <li><a href="../tools.html?cat=Security%20%26%20Privacy">Promptfoo</a> — open-source, CLI-first evals and red teaming. Lives in your CI pipeline rather than in a dashboard.</li>
+      </ul>
+
+      <h2>Decision factor 1: can it run on your own metal</h2>
+      <p>This is the fork that eliminates options fastest, and it is usually a compliance decision rather than an engineering one.</p>
+      <p><b>Langfuse</b> is the clear answer when prompts and traces contain customer data you cannot ship to a US SaaS. The core is open source, self-hosting is a documented Docker Compose or Helm install, and the cloud tiers exist as a convenience rather than a requirement. If a security reviewer asks "where do the traces live," you can answer "in our VPC" without a procurement cycle.</p>
+      <p><b>LangSmith</b> now offers self-hosted and hybrid deployment — but on the Enterprise tier, not the free one. The Developer plan (one seat, 5,000 base traces a month) and the Plus plan ($39 per seat per month, 10,000 base traces included, then pay-as-you-go) are cloud-only. That is fine for a startup and a blocker for a bank.</p>
+      <p><b>Braintrust</b> keeps on-prem or hosted deployment for Enterprise as well; the Starter and Pro plans are hosted. Its free tier is unusually complete — unlimited users, projects, datasets, playgrounds and experiments — which is why it spreads through teams quickly before anyone signs anything.</p>
+      <p><b>Promptfoo</b> is the easiest self-hosting story of the four, because there is nothing to host: it is a CLI you install and run locally or in CI. The Community edition is free forever and includes red teaming up to 10,000 probes per month against any model provider.</p>
+
+      <h2>Decision factor 2: pricing shape and retention windows</h2>
+      <p>Published list pricing as of November 2026, from each vendor's own pricing page. Treat the numbers as a shape, not a quote — all four meter something slightly different.</p>
+      <table>
+        <thead><tr><th>Platform</th><th>Free tier</th><th>First paid tier</th><th>What you are metered on</th></tr></thead>
+        <tbody>
+          <tr><td>Langfuse</td><td>Hobby: 50k units/mo, 30-day history, 2 users</td><td>Core $29/mo: 100k units, then $8 per 100k, 90-day history</td><td>"Units" across traces, observations and scores</td></tr>
+          <tr><td>LangSmith</td><td>Developer $0/seat: 5k base traces/mo, 1 seat</td><td>Plus $39/seat/mo: 10k base traces, then pay-as-you-go at $1.00 per LSU</td><td>Base traces plus LSU consumption for deploys, sandboxes, gateway</td></tr>
+          <tr><td>Braintrust</td><td>Starter $0: 1 GB processed data, 10k scores, 14-day retention</td><td>Pro $249/mo: 5 GB data, 50k scores, 30-day retention</td><td>Processed GB ($4/GB then $3/GB) and scores ($2.50 then $1.50 per 1k)</td></tr>
+          <tr><td>Promptfoo</td><td>Community: free forever, self-run</td><td>Enterprise: custom</td><td>Your own compute; enterprise adds collaboration and monitoring</td></tr>
+        </tbody>
+      </table>
+      <p>Two things are worth reading off that table. First, <b>retention is the real price</b>. A 14-day window on a free tier sounds generous until you need to prove what happened six weeks ago during an incident; Braintrust charges $0.50 per GB per month for extra retention on Pro, Langfuse steps from 30 to 90 days between Hobby and Core, and LangSmith's history limits are tied to plan. Second, <b>the jump to a usable team plan is uneven</b>: Langfuse Core at $29 and Braintrust Pro at $249 are not competing for the same budget, and LangSmith prices per seat where the others price per volume. Model your own traffic before assuming any of them is cheap.</p>
+
+      <h2>Decision factor 3: what you will actually look at every day</h2>
+      <p><b>If the daily question is "why did this answer break,"</b> pick Langfuse or LangSmith. Both render a trace tree where you can read the exact prompt, the retrieved chunks, the tool arguments and the token cost per step, then click into a session to see the surrounding conversation. Langfuse adds prompt versioning and a playground inside the trace view, so a fix is a link away from the diagnosis; LangSmith's advantage is that it understands LangGraph's node structure natively and can deploy the graph from the same place you debug it.</p>
+      <p><b>If the daily question is "is version B better than version A,"</b> pick Braintrust. Its model is experiments over datasets: define a task, run two prompt versions, get a diffable comparison of scores with per-item drill-down. The free tier being unlimited on seats means the whole team can look at the same experiment, which is the actual bottleneck in most eval programmes.</p>
+      <p><b>If the daily question is "did this pull request make us less safe,"</b> pick Promptfoo. It runs from a config file, produces pass/fail output a CI job can consume, and covers the security surface most platforms ignore — jailbreak suites, injection probes, PII leakage, plus newer additions like guardrails testing and MCP proxy scanning. You get a red-team report on every merge instead of a quarterly PDF.</p>
+
+      <h2>What people get wrong</h2>
+      <ul>
+        <li><b>Instrumenting before defining a failure.</b> Traces are cheap to collect and expensive to read. Write down the three outputs that would be unacceptable in production; that list is your eval suite, and it should exist before you pick a vendor.</li>
+        <li><b>Treating LLM-as-judge as ground truth.</b> A judge model is a second model with its own biases. Every judge needs a small human-labelled set to calibrate against, or you are optimising against noise with extra steps.</li>
+        <li><b>Sampling nothing.</b> Storing 100% of traces is how these bills get surprising. Sample aggressively on the happy path, keep 100% of errors and low-score sessions, and set the retention window deliberately.</li>
+        <li><b>Assuming observability is a security control.</b> Tracing shows you what happened; it does not stop an injection. That is a separate layer — see <a href="./securing-llm-apps.html">why prompt-level defences fail</a> and pair tracing with actual red teaming.</li>
+        <li><b>Forgetting the eval loop closes.</b> A dashboard nobody opens is a cost centre. The healthy pattern is: trace a failure, add it to the dataset, re-run the suite in CI, ship.</li>
+      </ul>
+
+      <h2>Bottom line</h2>
+      <p>Self-host and stop thinking about it: <b>Langfuse</b>. Already on LangChain or LangGraph and want deployment in the same pane as debugging: <b>LangSmith</b>. Eval-first team that iterates on prompts weekly and wants unlimited seats on a free tier: <b>Braintrust</b>. Security-minded team that wants red teaming in the pipeline rather than a dashboard: <b>Promptfoo</b>. They compose, too — plenty of teams run Promptfoo in CI for safety gates and Langfuse for production traces, which costs nothing in licence terms. Browse the full <a href="../tools.html?cat=Data">data category</a> for the surrounding retrieval and eval tooling, and if you are still wiring the pipeline itself, start with <a href="./build-rag-chatbot.html">the RAG build order</a> before you instrument it.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

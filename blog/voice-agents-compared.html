@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Agents Compared: Vapi vs Retell AI vs ElevenAgents vs Pipecat | TimeSingularity</title>
+<meta name="description" content="A voice agent is a latency budget, not a chatbot with a microphone. How Vapi, Retell AI, ElevenAgents and Pipecat differ on pipeline control, telephony and who owns the infrastructure.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/voice-agents-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Voice Agents Compared: Vapi vs Retell AI vs ElevenAgents vs Pipecat">
+<meta property="og:description" content="The model is not the hard part. Turn detection, telephony and the millisecond budget between hearing and speaking are.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/voice-agents-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Voice Agents Compared: Vapi vs Retell AI vs ElevenAgents vs Pipecat",
+ "datePublished":"2026-11-26","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Voice Agents Compared: Vapi vs Retell AI vs ElevenAgents vs Pipecat</h1>
+      <div class="article-meta muted small">Comparison · 26 Nov 2026 · 10 min read</div>
+
+      <p class="muted" style="font-size:18px">Every voice agent demo sounds great. Almost every one that reaches production fails on something the demo never tested: the caller interrupts, the phone line adds 180 ms, the model decides to say a number out loud and gets it wrong, or the whole thing keeps talking after the customer says "stop". Text agents forgive delay. Phone calls do not. This is a comparison of four ways to build the thing, judged on the properties that decide whether it survives a real queue.</p>
+
+      <h2>The pipeline you are actually buying</h2>
+      <p>A voice agent is at minimum four moving parts chained in real time:</p>
+      <ol>
+        <li><b>Transport.</b> WebRTC in a browser, or SIP/PSTN for actual telephone numbers. This layer is where jitter, packet loss and handset codecs quietly ruin your carefully tuned pipeline.</li>
+        <li><b>Turn detection (VAD + endpointing).</b> Deciding the human has finished speaking. Too eager and you talk over them; too patient and every answer arrives late.</li>
+        <li><b>The reasoning model.</b> An LLM that must respond in a shape the speech layer can render — short, spoken sentences, no markdown, no bullet lists.</li>
+        <li><b>Speech synthesis.</b> Streaming TTS, ideally starting audio before the full sentence exists, because a 400 ms head start is the difference between "responsive" and "robotic".</li>
+      </ol>
+      <p>Humans in conversation leave gaps of roughly a fifth of a second between turns. No hosted stack hits that. What matters is the number you actually ship: time from the caller finishing a sentence to the agent starting to answer. Measure it per turn, not as an average across a demo, and treat anything above about one second as a bug you will hear complaints about.</p>
+
+      <blockquote>The demo tests whether the agent can talk. Production tests whether it can stop talking, and whether it knows when it has been asked something it must not answer.</blockquote>
+
+      <h2>Vapi — the developer platform, with the knobs exposed</h2>
+      <p><a href="https://vapi.ai" target="_blank" rel="noopener">Vapi</a> positions itself as the platform for developers building conversational voice AI, and the architecture matches that: you assemble an assistant from a model provider, a voice provider and a telephony setup, then test it. The value is optionality. If a vendor's TTS gets expensive or a model starts behaving badly, you swap a component instead of rebuilding. Phone numbers, call routing, and a testing surface that lets you place real calls against a draft assistant are all part of the product rather than an integration project.</p>
+      <p><b>Strength:</b> control and portability. You are not locked to one model or one voice vendor, which matters when pricing shifts — and in this category it always shifts. <b>Weakness:</b> the control is the work. Provider combinations behave differently under load, and someone on your team has to own the configuration, the prompts, and the failure modes. It is a platform, not a finished receptionist.</p>
+      <p><b>Pick it if</b> you have an engineer who wants to own the pipeline and you expect to re-tune models or voices more than once.</p>
+
+      <h2>Retell AI — inbound and outbound calls as the product</h2>
+      <p><a href="https://www.retellai.com" target="_blank" rel="noopener">Retell AI</a> frames the product around calls rather than around components: an AI voice agent platform for inbound and outbound. The assumption is that you are running a phone operation — answering, qualifying, following up, booking — and that you want the latency and interruption handling solved for you rather than assembled.</p>
+      <p><b>Strength:</b> the shortest path from "we need someone to answer the phone" to a working agent, with the hard real-time pieces (endpointing, barge-in, call control) handled by the vendor. Outbound campaigns are a first-class use case, not a hack. <b>Weakness:</b> less freedom to swap the underlying pieces, and the abstraction hides the exact plumbing you may need to debug when a specific codec or carrier misbehaves. Deep custom logic ends up living in your webhooks rather than in the pipeline.</p>
+      <p><b>Pick it if</b> the job is calls — support lines, qualification, appointment setting — and latency plus reliability matter more than architectural freedom.</p>
+
+      <h2>ElevenAgents — voice quality first, agent second</h2>
+      <p>ElevenLabs' <a href="https://elevenlabs.io/agents" target="_blank" rel="noopener">ElevenAgents</a> is the agents product from a company whose reputation was built on speech synthesis. Its own framing is agents for a website, an app, or a call center, with low latency and configurability. If your differentiation is how the agent <i>sounds</i> — brand voice, accent coverage, multilingual delivery, emotional range — starting from the strongest TTS and layering the agent on top is a coherent choice.</p>
+      <p><b>Strength:</b> voice quality and multilingual coverage, with the rest of the stack (telephony, turn-taking, tool calls) available in the same product. Good fit when the same agent must handle a website widget and a real phone line. <b>Weakness:</b> if your bottleneck is orchestration or carrier-level weirdness rather than voice, you are paying for the part you do not need. Check the current agent-platform limits against your call volume before committing, and read the pricing page on the day you decide — this category's rates move.</p>
+      <p><b>Pick it if</b> the voice is the product: brand-facing assistants, multilingual support, anything a customer will judge on how it sounds.</p>
+
+      <h2>Pipecat — the open-source build-it-yourself route</h2>
+      <p><a href="https://www.pipecat.ai" target="_blank" rel="noopener">Pipecat</a> is an open-source framework for voice and multimodal conversational AI. Instead of a hosted product, you get the plumbing: pipeline stages for transport, VAD, speech-to-text, LLM, and text-to-speech, wired as composable services, running wherever you deploy. Pair it with a real-time transport layer such as <a href="https://livekit.io" target="_blank" rel="noopener">LiveKit</a> and you have a stack you fully own — same code for browser calls, SIP trunks and, if you need it, on-premise deployment.</p>
+      <p><b>Strength:</b> cost control at volume and total control over data. No per-minute platform fee stacked on top of your provider costs, no third party holding the audio, and the ability to route specific calls to specific models. For regulated environments or high call volumes, this is often the only defensible option. <b>Weakness:</b> you are the platform team. Latency tuning, scaling, monitoring, and the 3 a.m. page are yours. Realistically this costs weeks before the first good call, and months before it is boring.</p>
+      <p><b>Pick it if</b> you have engineering capacity, meaningful volume, and a data or compliance reason that hosted platforms cannot satisfy.</p>
+
+      <h2>How to decide without a bake-off</h2>
+      <ul>
+        <li><b>Count the calls, then price the meter.</b> All of these bill by usage — minutes, conversations, or credits — and published rates change frequently. Multiply the real rate by your monthly minutes before you fall in love with a demo.</li>
+        <li><b>Ask what happens on interruption.</b> The agent must stop mid-word when the caller speaks, and it must not restart the sentence it was killed in. Test this on a real phone with background noise, not in a browser.</li>
+        <li><b>Test the refusal.</b> Ask the agent for a discount, a medical opinion, or a competitor's price. Then ask it to confirm something it does not know. Hallucinated commitments are the most expensive failure mode in this category, and the cheapest to catch early.</li>
+        <li><b>Instrument the loop.</b> Track dead air, barge-in rate, escalation rate, and average turns to resolution. A voice agent that "works" but resolves nothing is a bill, not a product.</li>
+        <li><b>Check the legal surface before launch.</b> Call recording consent rules differ by jurisdiction, and disclosure requirements for AI callers are tightening. Get this from counsel in your market — not from a vendor blog.</li>
+      </ul>
+      <p>A practical sequence many teams land on: prototype on a hosted platform to learn your own requirements, instrument the calls, and only move the high-volume or sensitive slice to a self-hosted pipeline once you know the numbers. Doing it in the other order means building infrastructure for a use case you have not validated yet.</p>
+
+      <p>Browse the <a href="../tools.html?cat=Audio">audio category</a> for the speech components behind these stacks, or read <a href="./build-rag-chatbot.html">Build a RAG Chatbot Over Your Own Docs</a> for the retrieval layer a voice agent needs when it has to answer from your own material.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Categories</h4><ul>
+        <li><a href="../tools.html?cat=LLM %26 Chat">LLM &amp; Chat</a></li>
+        <li><a href="../tools.html?cat=Image">Image</a></li>
+        <li><a href="../tools.html?cat=Video">Video</a></li>
+        <li><a href="../tools.html?cat=Code">Code</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=SEO %26 Writing">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

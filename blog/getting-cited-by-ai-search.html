@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting Cited by AI Search: A GEO Playbook | TimeSingularity</title>
+<meta name="description" content="Generative engine optimisation in practice: which AI crawlers to let in, how ChatGPT, Perplexity and AI Overviews actually pick their sources, and the page changes that make your content quotable — plus how to measure any of it.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/getting-cited-by-ai-search.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Getting Cited by AI Search: A GEO Playbook">
+<meta property="og:description" content="Which AI crawlers to let in, how assistants pick their sources, and the page changes that make your content quotable — plus how to measure it.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/getting-cited-by-ai-search.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Getting Cited by AI Search: A GEO Playbook",
+ "datePublished":"2026-11-07","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Getting Cited by AI Search: A GEO Playbook</h1>
+      <div class="article-meta muted small">Playbook · 07 Nov 2026 · 8 min read</div>
+
+      <p class="muted" style="font-size:18px">The click-through from a blue link is no longer the whole game. When someone asks ChatGPT, Perplexity or Google's AI Overviews which tool to use, the assistant names a handful of products and links a handful of sources — and everyone not named is invisible for that query. Optimising for this is called generative engine optimisation (GEO), and most of it is less mysterious than the consultancies make it sound. The mechanics are knowable: the crawlers are documented, the retrieval sources are observable, and the page changes that make content quotable are the same ones that make content good. This playbook covers the three layers — access, retrievability, quotability — and how to measure whether any of it is working.</p>
+
+      <h2>Layer 1: let the right crawlers in</h2>
+      <p>Every major AI answer system runs its own crawler, and each one is controlled separately through robots.txt. Blocking these is the single most common accidental mistake, because a robots.txt written years ago for SEO reasons often blanket-blocks anything that looks like a bot.</p>
+      <table>
+        <thead><tr><th>Crawler</th><th>Operated by</th><th>What it feeds</th></tr></thead>
+        <tbody>
+          <tr><td>GPTBot</td><td>OpenAI</td><td>Model training</td></tr>
+          <tr><td>OAI-SearchBot</td><td>OpenAI</td><td>ChatGPT Search results</td></tr>
+          <tr><td>ChatGPT-User</td><td>OpenAI</td><td>Live page fetches when a user asks</td></tr>
+          <tr><td>ClaudeBot</td><td>Anthropic</td><td>Crawling and training</td></tr>
+          <tr><td>PerplexityBot</td><td>Perplexity</td><td>Perplexity's answer index</td></tr>
+          <tr><td>Google-Extended</td><td>Google</td><td>Gemini training (separate from search indexing)</td></tr>
+          <tr><td>CCBot</td><td>Common Crawl</td><td>An open corpus many models are trained on</td></tr>
+        </tbody>
+      </table>
+      <p>The decisions here are strategic, not technical. If you want to be cited by ChatGPT Search, <b>OAI-SearchBot must be allowed</b> — it is distinct from GPTBot, so you can permit search indexing while still declining training use. If you want AI Overviews to quote you, your site must simply be crawlable by Googlebot, the same as classic SEO. Blocking Google-Extended only removes you from Gemini's training pipeline, not from Google search. There is no correct answer that applies to every site, but there is a correct process: write the decision down per crawler, per property, and revisit it twice a year.</p>
+      <p>One early-stage development worth tracking: the proposed <b>llms.txt</b> convention (a markdown file at the site root that lists your key pages for language models). It is a proposal rather than an adopted standard — no major assistant has confirmed it as a ranking input — so treat it as a cheap, harmless addition, not a strategy.</p>
+
+      <h2>Layer 2: be present where retrieval happens</h2>
+      <p>Assistants do not answer from your site alone; they retrieve from a mixture of their own index, a general web index (Perplexity and ChatGPT Search lean on their own crawlers plus, historically, Bing's index for the latter), and trusted third-party sources. In practice this means a product that exists only as a thin landing page is nearly un-citable, while the same product documented in several independent places shows up constantly.</p>
+      <p>The sources that repeatedly appear in AI answers for "best tool for X" queries:</p>
+      <ul>
+        <li><b>Comparison and listicle pages.</b> Uncomfortable but true: assistants answering "what's the best X" heavily cite third-party roundups, not vendor pages. Getting listed in relevant directories and comparison articles is retrieval work, not vanity.</li>
+        <li><b>Community platforms.</b> Reddit threads, Hacker News discussions and niche forums are retrieved constantly because they carry the phrases real users type.</li>
+        <li><b>Documentation with real substance.</b> Pricing pages, changelogs and integration docs give the model concrete, quotable facts — plan names, limits, feature lists.</li>
+        <li><b>Structured profiles</b> — Wikipedia and Wikidata for notable entities, Crunchbase-style databases, app stores for consumer products.</li>
+      </ul>
+      <p>You cannot control all of these, and you should not try to fake any of them. The realistic move is to make sure every fact you want associated with your product is stated identically everywhere: one canonical description, one pricing summary, one category label. Consistency across sources is what lets a model assemble a confident answer about you.</p>
+
+      <h2>Layer 3: make pages quotable</h2>
+      <p>When a model assembles an answer, it lifts passages, not pages. Page-level ranking matters less than passage-level extractability. Four changes do most of the work:</p>
+      <ol>
+        <li><b>Answer first, qualification second.</b> Each section should open with a sentence that could stand alone as the answer — "Langfuse is self-hostable and free at the usage floor; LangSmith is the default if your stack is already LangChain" — followed by the nuance. Models and skimmers both reward this.</li>
+        <li><b>Use real headings that match real questions.</b> "How much does X cost", "X vs Y", "Is X good for Z". H2s are retrieval handles; clever puns are invisible to machines.</li>
+        <li><b>Tables and lists over prose for comparisons.</b> Structured fragments get lifted almost verbatim into answers. If you write a comparison in flowing paragraphs, you are making the model paraphrase you instead of quote you.</li>
+        <li><b>State specifics with dates.</b> "As of November 2026, the free tier includes..." is a quotable fact; "competitive pricing" is not. Models prefer sentences that survive extraction without ambiguity — which, conveniently, is also what human readers prefer.</li>
+      </ol>
+      <p>The deeper principle: GEO and good editorial standards have converged. What gets cited is what is clear, specific, current and attributable. There is no separate secret playbook, and anyone selling one is selling repackaged editing advice.</p>
+
+      <h2>Measuring it without fooling yourself</h2>
+      <p>Three practical signals, in rising order of effort:</p>
+      <ul>
+        <li><b>Server logs.</b> Filter for the crawler user-agents above. Rising OAI-SearchBot and PerplexityBot hits mean you are in the retrieval pool at all — the necessary condition for every other benefit.</li>
+        <li><b>Referral traffic.</b> Requests whose referrer is a chatgpt.com, perplexity.ai or gemini URL are citations. Small but real numbers, and they trend upward as assistant usage grows. Note the landing pages: they tell you which content is doing the quoting.</li>
+        <li><b>Manual prompt audits.</b> Once a month, ask the assistants the questions your buyers actually ask — "best free tool for X", "X vs Y" — in a clean session, and record whether you are named and which source was cited. This is crude and unscalable and still the only method that measures the thing directly.</li>
+      </ul>
+      <p>Do not chase vendor "AI visibility scores" as a primary metric. The scoring methodology is opaque, the sample prompts are rarely yours, and a number you cannot decompose is a number you cannot act on.</p>
+
+      <h2>Bottom line</h2>
+      <p>Access first: audit robots.txt against the crawler table above, because a legacy block rule can silently exclude you from an entire answer engine. Distribution second: make sure your product is described consistently in the third-party places assistants retrieve from. Craft third: write passages that survive being lifted — answer-first, specific, dated. Then measure with logs and referrals instead of dashboards you cannot inspect. If you want the content-production side of this in more depth, the <a href="./seo-content-machine.html">SEO content machine playbook</a> covers how to keep a comparison catalogue fresh, and the <a href="../tools.html?cat=SEO%20%26%20Writing">SEO and writing tools category</a> lists the rank-tracking utilities that still matter underneath all of this.</p>
+    </div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction. Subscribe and stop doom-scrolling.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

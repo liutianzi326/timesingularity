@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Image Generation Costs: The Real Per-Image Math | TimeSingularity</title>
+<meta name="description" content="Credits hide the price. Here is how to normalize every AI image tool to dollars per usable image, including retries, upscaling, storage, and your own time.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-image-gen-pricing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Image Generation Costs: The Real Per-Image Math">
+<meta property="og:description" content="Normalize every AI image tool to dollars per usable image, including the retries and time that dominate the real bill.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-image-gen-pricing.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI Image Generation Costs: The Real Per-Image Math",
+ "datePublished":"2026-10-05","dateModified":"2026-10-05",
+ "author":{"@type":"Organization","name":"TimeSingularity"},
+ "publisher":{"@type":"Organization","name":"TimeSingularity"},
+ "mainEntityOfPage":{"@type":"WebPage","@id":"https://www.timesingularity.com/blog/ai-image-gen-pricing.html"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>AI Image Generation Costs: The Real Per-Image Math</h1>
+      <div class="article-meta"><span>2026-10-05</span><span>·</span><span>Monetization</span><span>·</span><span>7 min read</span></div>
+
+      <p class="muted" style="font-size:18px">Every image tool prices in its own currency — credits, GPU hours, "fast" minutes, API tokens. None of them tell you the number you actually need: dollars per image you would be willing to publish. Here is how to compute it, and why the model price is rarely the biggest line.</p>
+
+      <h2>Normalize everything to dollars per usable image</h2>
+      <p>Start with one conversion. Take the plan price, divide by the images it realistically delivers, and you have a floor. But that floor is not your cost, because most generated images get thrown away. The real figure is:</p>
+      <p><b>cost per usable image = (price per image × generation attempts) + editing time</b></p>
+      <p>If you generate five candidates to keep one, your attempt count is five. If a model charges $0.04 an image and your keep rate is one in five, the unedited cost of a keeper is 5 × $0.04 = <b>$0.20</b>. That single multiplication moves the number more than switching vendors ever will.</p>
+
+      <h2>What the main options cost</h2>
+      <h3>The published rates</h3>
+      <p>The table below lists typical published or plan-derived rates at the time of writing. Image pricing is a marketplace average that changes often, and tiers, resolutions, and quality settings all shift the number, so verify on the vendor's own pricing page before you commit to a volume.</p>
+      <table>
+        <thead>
+          <tr><th>Option</th><th>Model</th><th>Typical cost per image</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Midjourney</td><td>Hosted subscription</td><td>~$0.03-0.05 at the base plan</td><td>Effective cost falls sharply on higher tiers and Relax mode</td></tr>
+          <tr><td>OpenAI gpt-image-1</td><td>API</td><td>~$0.01 low to ~$0.17 high quality</td><td>Published API rates; quality and size drive the spread</td></tr>
+          <tr><td>FLUX (via hosted APIs)</td><td>API</td><td>~$0.003 (schnell) to ~$0.05 (dev)</td><td>Fast and cheap at the low end</td></tr>
+          <tr><td>Stable Diffusion</td><td>Self-hosted</td><td>~$0.0005-0.003 marginal</td><td>Plus fixed GPU and setup cost, see below</td></tr>
+          <tr><td>Ideogram / Leonardo</td><td>Credit plans</td><td>~$0.01-0.08</td><td>Credit-to-image ratios vary by plan</td></tr>
+        </tbody>
+      </table>
+      <p>Notice the range: roughly two orders of magnitude between the cheapest self-hosted marginal cost and a high-quality hosted API call. The right answer depends entirely on whether you are making fifty images or fifty thousand.</p>
+
+      <h2>Self-hosting: run the break-even honestly</h2>
+      <h3>The marginal cost looks unbeatable</h3>
+      <p>Renting a GPU runs roughly $0.30-1.00 an hour on the major marketplaces; call it $0.40 an hour. If you generate an image every four seconds, that is about 900 images in an hour, so the marginal cost is $0.40 ÷ 900 = <b>$0.00044 each</b>. That looks unbeatable — until you count the fixed cost.</p>
+      <p>Two things break the dream. First, you pay for the GPU whether or not it is generating, so at 20% utilization the effective cost is closer to $0.002 an image. Second, setup and maintenance are real. Fifteen to twenty hours of engineering at an internal rate of, say, $50 an hour is $750-1,000. Spread that over 20,000 images and it adds $0.04-0.05 each — which wipes out the advantage until your volume is genuinely large. Self-hosting wins on cost only above high, steady volume, or when you have a specific control or licensing reason to own the pipeline.</p>
+
+      <blockquote>Budget for a five-to-one generation ratio. Whatever a model quotes per image, plan on roughly five times that for a usable one, and treat your editing time as the largest line item.</blockquote>
+
+      <h2>The hidden costs that dominate the bill</h2>
+      <p>The per-image sticker is the smallest part of most real budgets. The rest:</p>
+      <ul>
+        <li><b>Retries and rejections.</b> The five-to-one ratio above is not pessimism; it is normal for anything specific.</li>
+        <li><b>Upscaling and retouching.</b> A second pass, sometimes a second tool, sometimes a human.</li>
+        <li><b>Storage and delivery.</b> Images are heavy. Object storage plus a CDN, if you serve many, is a fixed monthly cost, not a per-image one.</li>
+        <li><b>Moderation and rights.</b> Commercial-use terms differ by vendor, and getting them wrong is a legal cost, not a line item.</li>
+        <li><b>Your time.</b> Three minutes an image at a $50 hourly rate is $2.50 — more than every model on the table combined.</li>
+      </ul>
+      <p>Run a blended example: 300 product images. At $0.04 an image with a five-to-one ratio, generation is 300 × 5 × $0.04 = <b>$60</b>. Editing at three minutes each is 900 minutes, or 15 hours, which at $50 an hour is <b>$750</b>. The model bill is 7% of the total. This is why "which tool is cheapest per image" is usually the wrong first question. If you generate at scale for pages rather than campaigns, the pipeline matters more than the unit price — the same logic behind our <a href="./programmatic-seo-tools.html">programmatic SEO tooling</a>.</p>
+
+      <h2>When cost does and does not matter</h2>
+      <p>For hero art, brand illustration, and key visuals — dozens of images, high scrutiny — cost is noise. Optimize for licensing, consistency, and control instead. For bulk work — catalog product shots, thousands of programmatic page headers, thumbnails for a video pipeline like our <a href="./ai-video-workflow.html">AI video workflow</a> — the unit price and your keep rate are the whole game. Pick the tool by volume band, not by reputation. You can compare hosted options by category on the <a href="../tools.html?cat=Image">AI image tools</a> page, or see everything in the <a href="../tools.html">full directory</a>.</p>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://openai.com/api/pricing/" rel="noopener nofollow" target="_blank">OpenAI — API pricing (image models)</a></li>
+        <li><a href="https://replicate.com/pricing" rel="noopener nofollow" target="_blank">Replicate — model pricing</a></li>
+        <li><a href="https://docs.midjourney.com/" rel="noopener nofollow" target="_blank">Midjourney — documentation and plans</a></li>
+        <li><a href="https://stability.ai/" rel="noopener nofollow" target="_blank">Stability AI — Stable Diffusion licensing</a></li>
+      </ul>
+
+      <h2>What to do this week</h2>
+      <ul>
+        <li>Generate 20 images and record how many you would actually publish. That is your keep rate.</li>
+        <li>Multiply your per-image price by that ratio to get a real per-keeper cost.</li>
+        <li>Time yourself for one batch; convert those minutes into dollars.</li>
+        <li>Estimate your monthly volume and pick the band: hosted API under 1,000 images, self-host above steady thousands.</li>
+        <li>Confirm the commercial-use and licensing terms for your top two tools.</li>
+        <li>Add storage and CDN costs to the monthly estimate before you scale.</li>
+      </ul>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

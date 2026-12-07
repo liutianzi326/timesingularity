@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context Engineering: The Discipline That Replaced Prompt Engineering | TimeSingularity</title>
+<meta name="description" content="Why the job moved from writing better prompts to assembling better context: what long-context models actually do with filled windows, the four sources of context in any agent, and the techniques — retrieval, just-in-time loading, compaction, structured memory — that hold up in production.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/context-engineering-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Context Engineering: The Discipline That Replaced Prompt Engineering">
+<meta property="og:description" content="What long-context models actually do with filled windows, the four sources of context in any agent, and the techniques that hold up in production.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/context-engineering-guide.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Context Engineering: The Discipline That Replaced Prompt Engineering",
+ "datePublished":"2026-11-10","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Context Engineering: The Discipline That Replaced Prompt Engineering</h1>
+      <div class="article-meta muted small">Playbook · 10 Nov 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">Two years ago the advice was "get better at prompting." Today the prompt is rarely the bottleneck. When a coding agent runs for an hour across fifty tool calls, or a support bot answers the thousandth question about your refund policy, the quality of the output is decided by what sits in the model's context window at that moment — the system instructions, the retrieved documents, the compressed history, the tool results, the memory. Crafting that window is the job now, and the industry has settled on a name for it: context engineering. This playbook explains what changed, what actually happens inside a long context, and the four techniques that survive contact with production.</p>
+
+      <h2>Why the job changed</h2>
+      <p>A single-turn prompt is a static object: you write it, the model answers, done. That is the world prompt engineering was built for, and in that world, wording mattered enormously. But almost every valuable application in 2026 is multi-step. An agent plans, calls tools, reads their outputs, retries, and reports. A RAG pipeline fetches documents, stuffs them into the window, and asks the model to synthesize. In both cases the "prompt" is assembled at runtime from parts the developer never wrote word-for-word — tool schemas, search results, database rows, conversation history, memory records. Nobody is hand-crafting that; something is engineering it.</p>
+      <p>The second change is window size. Flagship models now accept context windows measured in hundreds of thousands of tokens — enough to hold entire codebases or book-length documents. The naive conclusion was that context management no longer matters: just paste everything in. Experience says the opposite. Big windows are a capacity limit, not a quality guarantee, and treating them as infinite memory is the most common failure pattern in agent projects today.</p>
+
+      <h2>What actually happens inside a long context</h2>
+      <p>Two research findings matter more than any vendor benchmark here, and both predate the million-token era — which means they did not disappear; the frontier just moved.</p>
+      <ul>
+        <li><b>Lost in the middle.</b> The widely cited 2023 Stanford study found that language models retrieve information best from the beginning and end of their context, with a measurable dip for material in the middle. Later models improved, but every practitioner who has watched an agent ignore a constraint buried mid-document has seen the echo of this effect. Position in the window is information, and the most important instructions belong at the edges.</li>
+        <li><b>Context rot.</b> Accuracy on simple tasks degrades as the window fills — even when the task needs none of the extra material. Filling the window is not free: every token competes for the model's attention, and irrelevant material raises the noise floor. "It fits" and "it helps" are different claims.</li>
+      </ul>
+      <p>Together these findings produce the core principle of context engineering: <b>the window is a scarce, attention-based resource, and you should budget it like memory in an embedded system.</b> Every token present should either instruct, answer, or be retrievable on demand — never merely available.</p>
+
+      <h2>The four sources of context</h2>
+      <p>Every production system assembles its window from the same four places, and each has a distinct failure mode:</p>
+      <ol>
+        <li><b>Static instructions.</b> System prompts and tool descriptions. Failure mode: accretion. Teams keep appending rules ("always do X", "never do Y") until the instructions contradict each other and the model starts ignoring all of them. Instructions need the same editing discipline as code — deduplicate, prune, re-test.</li>
+        <li><b>Retrieved material.</b> RAG results, tool outputs, fetched pages. Failure mode: over-retrieval. Ten chunks about a topic is not better than three; it dilutes attention and invites the model to blend conflicting sources. Retrieval quality beats retrieval quantity, which is why the reranking stage covered in our <a href="./build-rag-chatbot.html">RAG chatbot playbook</a> earns its place.</li>
+        <li><b>Conversation history.</b> Prior turns and prior tool calls. Failure mode: unbounded growth. Long sessions accumulate stale tool outputs, superseded plans and dead ends that quietly eat the window and degrade behaviour.</li>
+        <li><b>Memory.</b> Facts persisted outside the window and re-injected when relevant — user preferences, project decisions, past mistakes. Failure mode: unstructured dumps. A memory system that injects a wall of undifferentiated notes behaves like over-retrieval; memory is only useful when it is selective.</li>
+      </ol>
+
+      <h2>Four techniques that hold up in production</h2>
+      <p><b>1. Just-in-time loading.</b> Instead of pre-loading everything the agent might need, give it the ability to fetch what it needs when it needs it — file paths instead of file contents, metadata instead of full records, tool calls instead of pasted documentation. Anthropic's engineering team articulated this pattern explicitly for agent design, and it is the single highest-leverage change most teams can make: the agent navigates a compact map of the world instead of carrying the world in its pocket. The trade-off is latency — each lookup costs a round trip — so cache aggressively and load eagerly only the small set of facts referenced on nearly every step.</p>
+      <p><b>2. Compaction.</b> When history grows past a threshold, summarize it and continue from the summary, discarding the raw turns. Coding agents made this mainstream: Claude Code compacts long sessions automatically, and most agent frameworks now ship an equivalent. The craft is in what the summary preserves — current goal, key decisions, open questions, file paths touched — and what it drops. A bad compaction loses the constraint the agent was satisfying, and the quality collapse looks like the model "got dumber," when really it was handed a lossy memory.</p>
+      <p><b>3. Structured memory.</b> For facts that must outlive a session, move them out of the window into a store and retrieve them on demand. The emerging stack is boring and effective: a vector or keyword store plus a retrieval step, with dedicated tools like <a href="../tools.html?cat=Productivity">mem0-style memory layers</a> or frameworks such as Letta (the MemGPT lineage) handling the injection policy. The design rule that matters most: memories must be written as discrete, self-contained statements — "prefers dark mode", "deploy target is EU-west" — not as transcript fragments. Discrete facts are retrievable; fragments are noise.</p>
+      <p><b>4. Isolation.</b> Give messy, high-volume subtasks their own context. A research sub-agent can read forty pages and return three paragraphs; the main agent sees only the three paragraphs. This is context engineering applied architecturally: instead of one giant window, a hierarchy of small ones, each kept clean. It costs extra calls and adds coordination complexity, but it is the only technique that scales behaviour down as task complexity goes up.</p>
+
+      <h2>A working checklist</h2>
+      <p>Before shipping — or before blaming the model — walk this list:</p>
+      <ul>
+        <li>Measure what is in the window. Log token counts per source (instructions, retrieval, history, memory) on real sessions. You cannot budget what you do not measure.</li>
+        <li>Put instructions first, fresh evidence last. Position matters; exploit it.</li>
+        <li>Cap retrieval. Start with three to five chunks, evaluate, raise only if recall is demonstrably the problem.</li>
+        <li>Truncate tool outputs. A 10,000-token API dump belongs in a file, not in the window.</li>
+        <li>Compaction with a preserved-fact list, not a raw summary.</li>
+        <li>Write memories as atomic statements and re-inject them selectively.</li>
+        <li>When one system prompt is doing five jobs, split the agent — that is a context problem wearing an architecture costume.</li>
+      </ul>
+
+      <h2>Bottom line</h2>
+      <p>Prompt engineering did not die; it got absorbed. Writing a clear instruction is still part of the job — but the job grew to include retrieval budgets, summarization policies, memory schemas and agent topologies. Teams that treat the context window as a managed resource ship agents that stay sharp over long sessions; teams that treat it as a dumping ground ship demos that fall apart on turn twenty. If you are building the observability layer for any of this, our <a href="./llm-observability-compared.html">LLM observability comparison</a> covers the tools that make context composition visible, and the <a href="./securing-llm-apps.html">LLM security playbook</a> covers the adversarial case — where what sits in the window was put there by someone who is not you.</p>
+    </div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction. Subscribe and stop doom-scrolling.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=LLM%20%26%20Chat">LLM &amp; Chat</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./build-rag-chatbot.html">RAG playbook</a></li>
+        <li><a href="./getting-cited-by-ai-search.html">GEO playbook</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

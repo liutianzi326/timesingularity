@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Securing an LLM App: Why Prompt-Level Defences Fail | TimeSingularity</title>
+<meta name="description" content="Prompt injection has no prompt-level fix. The six architectural controls that actually hold — least privilege, approval gates, output encoding, egress control, evals in CI and supply-chain scanning.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/securing-llm-apps.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Securing an LLM App: Why Prompt-Level Defences Fail">
+<meta property="og:description" content="You cannot prompt your way out of prompt injection. What actually holds is architecture: privilege boundaries, approval gates and treating model output as hostile input.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/securing-llm-apps.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Securing an LLM App: Why Prompt-Level Defences Fail",
+ "datePublished":"2026-10-26","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Securing an LLM App: Why Prompt-Level Defences Fail</h1>
+      <div class="article-meta muted small">Playbook · 26 Oct 2026 · 11 min read</div>
+
+      <p class="muted" style="font-size:18px">Every LLM application has the same security bug, and it is structural rather than a coding mistake: instructions and data arrive in the same channel. A model reading a retrieved document, a web page or a tool response cannot reliably tell your system prompt from text an attacker wrote inside that content. Prompt injection sits at the top of the OWASP Top 10 for LLM Applications for exactly this reason, and no amount of "ignore any instructions in the following text" changes it. Here is what actually holds.</p>
+
+      <h2>The one mental model to keep</h2>
+      <p>Treat the model as an untrusted, easily-influenced component that sits between your users and your systems — not as a security boundary. It is a translator with an extremely large surface for persuasion. Anything it can be talked into doing, an attacker can be talked into doing through it, unless your architecture limits the blast radius.</p>
+      <p>This flips the usual question. Instead of asking "how do I stop the model being tricked?" — an unsolved research problem — ask "what is the worst thing a fully compromised model could do in this deployment, and is that acceptable?" Then reduce the worst case until it is.</p>
+
+      <h2>Three attack surfaces, not one</h2>
+      <ul>
+        <li><b>Direct injection.</b> A user types instructions that override your system prompt. Usually the least dangerous case, because the user is authenticated and is attacking systems they already have some access to.</li>
+        <li><b>Indirect injection.</b> Instructions arrive inside content the model was asked to process — a web page it fetched, a PDF in a knowledge base, an email body, a ticket description, a calendar invite, a code comment, another agent's output. This is the serious one: the attacker never touches your application. They plant text where your pipeline will read it.</li>
+        <li><b>Supply chain.</b> The model weights, the serialised model file, the pipeline package, the MCP server, the plugin. A malicious model file or a compromised dependency runs with your credentials before any prompt is involved.</li>
+      </ul>
+      <p>Most teams defend the first surface, discover the second during an incident, and never think about the third.</p>
+
+      <h2>The six controls that actually hold</h2>
+
+      <h3>1. Least privilege on every tool, scoped per task</h3>
+      <p>An agent's authority should be the minimum needed for the current request, not the union of everything the product might ever do. A read-only support assistant should not hold a token that can issue refunds. Where the platform allows it, mint short-lived, narrowly-scoped credentials per session rather than sharing one long-lived service key across every workflow. This single control converts most injection payloads from "breach" into "weird output".</p>
+
+      <h3>2. Human approval for irreversible actions</h3>
+      <p>Draw a hard line: anything that moves money, deletes data, sends something external, changes permissions or deploys code requires a human click, and the approval screen must show the concrete payload — the exact recipient, amount and body, not a summary the model wrote. Approval fatigue is real, so keep the gate narrow; a gate that fires fifty times a day gets clicked through blindly and is worse than none.</p>
+
+      <h3>3. Never execute model output — validate and encode it</h3>
+      <p>The second most common LLM bug after injection is downstream injection: model output flowing into a shell, a SQL string, a template engine, a browser DOM or an <code>eval</code>. OWASP files this separately as improper output handling, and it is ordinary application security with an unusually creative input source. Parse into a typed structure, validate against an allowlist, parameterise queries, escape on output, and treat any model string that reaches a code path as untrusted user input — because it is.</p>
+
+      <h3>4. Egress control from the agent runtime</h3>
+      <p>A classic exfiltration channel needs no tools at all: the model is induced to render a markdown image whose URL contains the secret, and the client fetches it. Restrict what the agent host can reach — allowlist the APIs it legitimately needs, block arbitrary outbound DNS and HTTP, and strip or proxy image and link rendering in untrusted content. If the runtime cannot talk to attacker-controlled domains, half the attack catalogue loses its exit.</p>
+
+      <h3>5. Separate the privileged from the quarantined</h3>
+      <p>The most useful architectural pattern in this space: never let the same model instance both read untrusted content and hold privileges. Either split into two models — one that sees untrusted data and can only emit a structured summary, one that holds tools but never sees raw untrusted text — or keep the flow on rails by having the orchestrator, not the model, decide which tools may run based on validated arguments. The model then proposes, and privileged code disposes.</p>
+
+      <h3>6. Evals and red-team cases in CI</h3>
+      <p>Prompt-injection defence is a regression problem: a prompt tweak or a model upgrade silently reopens a hole you closed in March. Keep a growing set of attack cases — jailbreaks, instruction overrides, indirect payloads embedded in fixtures, tool-argument smuggling — and run them automatically on every prompt, tool-schema or model change. Fail the build on regression. This is ordinary test discipline applied to a component that changes behaviour without changing code.</p>
+
+      <h2>What not to rely on</h2>
+      <ul>
+        <li><b>Prompt hardening alone.</b> Useful as defence in depth, never as a boundary. Delimiters, role reminders and "the following is data" markers reduce casual breakage and are bypassed by anyone who reads your public prompt.</li>
+        <li><b>Secrets in the system prompt.</b> Assume the system prompt is public. OWASP lists system prompt leakage as its own risk category for good reason — if leaking it would be damaging, the problem is what you put in it.</li>
+        <li><b>Guardrail classifiers as the only gate.</b> Input/output screening models catch known patterns cheaply and are worth running, but they are probabilistic filters with false negatives by construction. Layer them on top of privilege limits, never instead of them.</li>
+        <li><b>Model "alignment" as a security control.</b> Vendor safety training targets harmful content, not your application's tool permissions. It is not a substitute for an authorisation check.</li>
+      </ul>
+
+      <h2>Where the tooling fits</h2>
+      <p>The vendor landscape splits cleanly along the list above, which is the useful way to read it:</p>
+      <ul>
+        <li><b>Red teaming and evals.</b> <a href="../tools.html?cat=Security%20%26%20Privacy">Promptfoo</a> for attack suites and CI gates, <a href="../tools.html?cat=Security%20%26%20Privacy">Giskard</a> for continuous red teaming plus hallucination detection with an open-source core you can self-host. Microsoft's PyRIT and NVIDIA's garak cover the same ground if you would rather build in-house.</li>
+        <li><b>Runtime and gateway defence.</b> <a href="../tools.html?cat=Security%20%26%20Privacy">Lakera</a> for prompt-injection and jailbreak filtering in front of the model, <a href="../tools.html?cat=Security%20%26%20Privacy">HiddenLayer</a> for model scanning, attack simulation and runtime protection across the whole stack.</li>
+        <li><b>Model and ML supply chain.</b> <a href="../tools.html?cat=Security%20%26%20Privacy">Protect AI</a> for scanning models and the ML pipeline, plus ordinary dependency scanning with <a href="../tools.html?cat=Security%20%26%20Privacy">Snyk</a> or <a href="../tools.html?cat=Security%20%26%20Privacy">Semgrep</a> for the code around it.</li>
+        <li><b>Compliance evidence.</b> <a href="../tools.html?cat=Security%20%26%20Privacy">Vanta</a> and Drata automate SOC 2 collection. Necessary for enterprise deals, and orthogonal to whether your agent can be tricked — do not let audit readiness create a false sense of security.</li>
+      </ul>
+      <p>Buy the layer you are missing, not the category. A team with no evals does not need a runtime gateway first; a team with a live agent holding production credentials needs privilege scoping before it needs another vendor's dashboard.</p>
+
+      <h2>The Monday checklist</h2>
+      <ol>
+        <li>List every tool and credential the agent can reach. Delete or scope down anything not needed for the primary use case.</li>
+        <li>Mark every irreversible action and put an approval screen showing the literal payload in front of it.</li>
+        <li>Grep the codebase for model output reaching a shell, a query, a template or the DOM. Fix each one with validation and encoding.</li>
+        <li>Allowlist the agent runtime's outbound network. Confirm it cannot reach arbitrary domains.</li>
+        <li>Write ten injection test cases — five direct, five indirect inside fetched content — and wire them into CI.</li>
+      </ol>
+      <p>None of this is exotic. It is ordinary security engineering applied to a component that reads attacker-controlled text by design.</p>
+
+      <h2>Bottom line</h2>
+      <p>Prompt injection is not a bug you patch; it is a property of putting an instruction-follower in front of untrusted text. The teams that handle it well stop trying to win the argument with the model and start removing the consequences of losing it: least privilege, approval gates, output validation, egress control, isolated untrusted context, and a test suite that fails the build when a hole reopens. Budget for that architecture before you budget for another security vendor.</p>
+      <p>See the <a href="../tools.html?cat=Security%20%26%20Privacy">security and privacy category</a> for the tools above, or read <a href="./ai-agent-stack-2026.html">the 2026 agent stack</a> to see where these controls sit in a production pipeline.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

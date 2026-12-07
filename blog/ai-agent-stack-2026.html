@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 2026 AI Agent Stack: What Actually Ships | TimeSingularity</title>
+<meta name="description" content="The three layers of a production AI agent system, the three agent patterns that survive contact with real users, and the three places teams lose a month.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-agent-stack-2026.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The 2026 AI Agent Stack: What Actually Ships">
+<meta property="og:description" content="Three layers, three failure modes. Which agent patterns survive production and which stay demos.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-agent-stack-2026.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"The 2026 AI Agent Stack: What Actually Ships",
+ "datePublished":"2026-10-08","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="../blog/singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>The 2026 AI Agent Stack: What Actually Ships</h1>
+      <div class="article-meta">
+        <span>Playbook</span><span>2026-10-08</span><span>7 min read</span>
+      </div>
+
+      <p class="muted" style="font-size:18px;font-style:italic">Most "agent" demos are a prompt wrapped in a for-loop. Here is the stack that survives contact with production — and the three places teams reliably lose a month.</p>
+
+      <h2>The three layers</h2>
+      <p>An agent system is not one model call. It is three contracts, and each one fails differently. Treat them separately and debugging becomes tractable; treat them as one blob and every failure looks like "the AI is being dumb".</p>
+      <ul>
+        <li><strong>Model layer.</strong> One strong general model for reasoning, one cheap model for classification and extraction. Routing by task is where most of your cost savings live.</li>
+        <li><strong>Orchestration layer.</strong> State, retries, and memory. This is a workflow engine, not a chatbot. Use <a href="../tools.html?cat=Automation">n8n</a>, Dify, or plain queues — anything that gives you a durable run log you can replay.</li>
+        <li><strong>Execution layer.</strong> Sandboxed tools: shell, browser, HTTP. Give the model a sandbox (see <a href="../tools.html?cat=Code">E2B</a>), never your host machine.</li>
+      </ul>
+
+      <blockquote>The fastest way to kill an agent project is to let it write to production on the first try. Ship read-only for two weeks, then widen permissions one tool at a time.</blockquote>
+
+      <h2>What actually ships</h2>
+      <p>Across the builds we have watched this year, the patterns that reached production share one trait: a human checkpoint at the expensive step. Fully autonomous loops are great for research and drafting and terrible for anything that spends money or touches a customer.</p>
+
+      <h3>Pattern A — Draft, then approve</h3>
+      <p>The agent produces an artifact (email, pull request, ad copy) and a human approves it. Throughput is limited by human attention, which is precisely the point: attention is the rate limiter you want while you build trust.</p>
+
+      <h3>Pattern B — Classify, then route</h3>
+      <p>A cheap model tags incoming items and the expensive model only handles the minority that needs reasoning. This is the highest-return pattern for support and operations work, because the cost curve tracks the difficulty distribution rather than the volume.</p>
+
+      <h3>Pattern C — Generate, then verify</h3>
+      <p>A generator plus an independent verifier — a second model, or better, deterministic tests. Used for code and data pipelines. Reject-and-retry loops outperform better prompting almost every time.</p>
+
+      <h2>Where teams lose a month</h2>
+      <ol>
+        <li><strong>Building memory before they have evals.</strong> Without a fixed test set you cannot tell whether memory helped or just made failures more confident.</li>
+        <li><strong>Multi-agent too early.</strong> One agent with good tools beats five agents arguing with each other. Split into multiple agents only when you need genuinely different permission scopes.</li>
+        <li><strong>No cost ceiling.</strong> Put a hard per-run token budget in on day one. One runaway loop can cost more than a month of normal traffic.</li>
+      </ol>
+
+      <h2>A seven-day build order</h2>
+      <ul>
+        <li><strong>Day 1–2:</strong> collect 30 real examples as your eval set. Real, not synthetic — synthetic examples encode your assumptions, which is what you are trying to test.</li>
+        <li><strong>Day 3:</strong> single agent, read-only tools, log every step.</li>
+        <li><strong>Day 4:</strong> add the human checkpoint at the expensive step.</li>
+        <li><strong>Day 5:</strong> route cheap and expensive models by task.</li>
+        <li><strong>Day 6:</strong> cost ceiling plus failure alerts.</li>
+        <li><strong>Day 7:</strong> widen one write permission and ship.</li>
+      </ul>
+
+      <h2>What to do this week</h2>
+      <ul>
+        <li>Write down your 30-example eval set before you write another prompt.</li>
+        <li>Move your tools behind a sandbox, even if it feels like overhead today.</li>
+        <li>Add a per-run token budget and an alert at 50% of it.</li>
+        <li>If you have more than one agent, delete one and see what actually breaks.</li>
+      </ul>
+
+      <p>Related reading: <a href="./automate-with-n8n.html">shipping your first n8n automation</a>, <a href="./ai-coding-tools-compared.html">whether an AI coding tool pays for itself</a>, and <a href="./ai-tool-pricing-changes.html">why seats are becoming credits</a>.</p>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener nofollow">Model Context Protocol specification</a> — the emerging standard for how agents reach tools.</li>
+        <li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener nofollow">OWASP Top 10 for LLM Applications</a> — read before you give an agent write access.</li>
+        <li><a href="https://e2b.dev/docs" target="_blank" rel="noopener nofollow">E2B documentation</a> — sandboxed execution for agent-generated code.</li>
+        <li><a href="https://docs.n8n.io" target="_blank" rel="noopener nofollow">n8n documentation</a> — durable orchestration, including the AI nodes.</li>
+      </ul>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=Image">AI Image</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="../index.html#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

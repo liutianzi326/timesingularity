@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector Databases Compared: Pinecone vs Qdrant vs Chroma vs pgvector | TimeSingularity</title>
+<meta name="description" content="A practical comparison of four ways to store embeddings: managed serverless, self-hosted Rust, embedded developer tooling, and the Postgres extension you already have. What each is good at and where each hurts.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/vector-databases-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Vector Databases Compared: Pinecone vs Qdrant vs Chroma vs pgvector">
+<meta property="og:description" content="Pick by ops budget and query patterns, not benchmarks. Managed serverless, self-hosted Rust, embedded simplicity, or the Postgres you already run — here is where each one wins and where each one hurts.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/vector-databases-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Vector Databases Compared: Pinecone vs Qdrant vs Chroma vs pgvector",
+ "datePublished":"2026-11-01","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Vector Databases Compared: Pinecone vs Qdrant vs Chroma vs pgvector</h1>
+      <div class="article-meta muted small">Comparison · 01 Nov 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">Every RAG project hits the same decision point: where do the embeddings live? The benchmark tables will not answer that for you, because the differences that matter are operational, not a two-point recall spread. The real question is who runs the infrastructure, how hard you need to filter, and whether you already have a database that can do the job. Here is how the four mainstream options actually compare, organised by the trade-offs that decide real projects.</p>
+
+      <h2>The four contenders</h2>
+      <p>All four store high-dimensional vectors, build an approximate-nearest-neighbour index over them, and return similar items in milliseconds. Beyond that shared core, they represent four different answers to the same question:</p>
+      <ul>
+        <li><a href="../tools.html?cat=Data">Pinecone</a> — the fully managed option. No servers, no index tuning; you upload vectors and query them.</li>
+        <li><a href="../tools.html?cat=Data">Qdrant</a> — open-source vector search written in Rust, with a managed cloud if you want it and a single binary if you do not.</li>
+        <li><a href="../tools.html?cat=Data">Chroma</a> — the embedded developer-first option. A <code>pip install</code> and three lines of code get you a working store, with a free cloud starter when you outgrow the laptop.</li>
+        <li><b>pgvector</b> — a Postgres extension. Not a new database at all; your existing Postgres gains a vector column type and ANN indexes.</li>
+      </ul>
+      <p>Notice what is not on the list: a winner. Each of these is the right answer for a different team, and the wrong answer for everyone else.</p>
+
+      <h2>Decision factor 1: who runs the infrastructure</h2>
+      <p>This is the biggest fork in the road, and it is about people, not technology.</p>
+      <p><b>Choose Pinecone</b> if nobody on the team wants to think about shards, replicas, index builds, or memory sizing. It popularised the "vector database as a utility" model for good reason: the ops disappears. The cost is a bill that grows with usage and your data living behind someone else's API. The free starter tier is genuinely usable for prototypes, which makes it the fastest path from idea to a working retrieval demo.</p>
+      <p><b>Choose Qdrant</b> if you want the self-hosting escape hatch. It is Apache-licensed, ships as a single container, and behaves well in constrained environments — the Rust core means predictable memory use and no garbage-collection pauses under load. If you later decide self-hosting is a distraction, a managed cloud exists, so the option stays open rather than foreclosed.</p>
+      <p><b>Choose Chroma</b> if the project is small, the team is Python-native, and you want zero setup. Running it embedded — in-process with your application — removes an entire deployment tier. The trade-off is that you own durability and scale yourself when the project grows; the hosted tier eases that transition but is the youngest of the managed offerings here.</p>
+      <p><b>Choose pgvector</b> if you already run Postgres and the vector workload is moderate. No new system to monitor, no new backup story, and joins between vectors and relational data are just... joins. The catch: index build times and memory on very large collections are real, and a vector-heavy workload can crowd out everything else sharing that instance.</p>
+
+      <h2>Decision factor 2: filtering and hybrid search</h2>
+      <p>Pure nearest-neighbour search is rarely enough. Production retrieval filters — by tenant, date, document type, permissions — and blends vector results with keyword search. The options differ sharply here.</p>
+      <ul>
+        <li><b>Pinecone</b> offers metadata filtering alongside vector search, which set the category standard. Hybrid keyword capabilities exist but the strength is filtered vector search at scale without tuning.</li>
+        <li><b>Qdrant</b> implements payload filtering deeply — filter first, then search, with cardinality estimation to pick the right strategy. It also supports sparse vectors natively, so BM25-style hybrid search is a first-class citizen rather than a bolt-on.</li>
+        <li><b>Chroma</b> covers the common metadata filters and keeps the API deliberately small. Enough for most document workloads; less surface area for exotic query patterns.</li>
+        <li><b>pgvector</b> wins this round outright if filtering means SQL. Arbitrary WHERE clauses, joins with your business tables, transactions with the rest of your data — nothing else comes close, because nothing else IS your database.</li>
+      </ul>
+      <p>If your retrieval is "top-k similar, filtered by user and date," any of the four works. If it is "complex boolean logic over relations plus similarity," pgvector or Qdrant pull ahead.</p>
+
+      <h2>Decision factor 3: scale and cost shape</h2>
+      <p>Cost curves differ more than capability curves.</p>
+      <ul>
+        <li><b>Pinecone</b> is usage-based and serverless, which means zero cost at zero usage but a bill that tracks your index size and read volume. At prototype scale it is free; at serious scale it is an infra line item you should forecast.</li>
+        <li><b>Qdrant</b> self-hosted is your own compute — cheap at moderate scale, and it supports quantization (scalar and binary) to shrink memory footprints substantially when indexes get large.</li>
+        <li><b>Chroma</b> embedded is free by construction; the hosted tier has a free starter and usage pricing above it.</li>
+        <li><b>pgvector</b> rides on infrastructure you already pay for. For under a few million vectors on a decently sized instance, the marginal cost is close to zero — which is why "start with pgvector" has become reasonable default advice.</li>
+      </ul>
+      <p>A pragmatic rule of thumb: below roughly a million vectors, the database choice matters less than the embedding choice; above ten million, operations and cost shape dominate and the managed-versus-self-hosted decision becomes the whole decision.</p>
+
+      <h2>What people get wrong</h2>
+      <ul>
+        <li><b>Choosing before measuring.</b> Prototype with pgvector or Chroma in a day, measure recall and latency on your real queries, then migrate if you outgrow it. Migration of vectors is cheap — they are just rows.</li>
+        <li><b>Blaming the database for retrieval failures.</b> Most "wrong results" complaints trace back to chunking and embedding choices, not the index. Fix the pipeline first — see <a href="./build-rag-chatbot.html">the RAG build order</a>.</li>
+        <li><b>Ignoring the second system.</b> If you adopt a dedicated vector store, remember you now run two databases. Sync, consistency and permissions all acquire a second home. That overhead is the hidden price of Pinecone/Qdrant/Chroma versus pgvector.</li>
+        <li><b>Assuming benchmarks transfer.</b> Public comparisons use someone else's data distribution. Your query patterns, filter selectivity and update rates will reorder the leaderboard.</li>
+      </ul>
+
+      <h2>Bottom line</h2>
+      <p>Managed (Pinecone) when ops time is scarcer than money. Self-hosted (Qdrant) when control matters and someone can own a container. Embedded (Chroma) when the project is small and speed-to-demo is everything. Postgres (pgvector) when the vectors belong next to your relational data anyway and the scale is moderate. All four are sound engineering choices; the wrong one is whichever contradicts your team's constraints. Browse the full <a href="../tools.html?cat=Data">data category</a> for these and the surrounding retrieval tooling, and pair this with <a href="./local-llm-stack.html">local model stacks</a> if you are building retrieval that never leaves your own hardware.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

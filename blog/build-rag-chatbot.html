@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a RAG Chatbot Over Your Own Docs: The Tool Chain That Works | TimeSingularity</title>
+<meta name="description" content="A practical RAG build order: chunking rules, embedding choices, vector store options, hybrid retrieval, citations and evals. What to build first and what to skip until users complain.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/build-rag-chatbot.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a RAG Chatbot Over Your Own Docs: The Tool Chain That Works">
+<meta property="og:description" content="Most RAG failures are retrieval failures. The build order that works: chunk around structure, embed once properly, filter with metadata, evaluate before you tune prompts.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/build-rag-chatbot.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Build a RAG Chatbot Over Your Own Docs: The Tool Chain That Works",
+ "datePublished":"2026-10-28","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Build a RAG Chatbot Over Your Own Docs: The Tool Chain That Works</h1>
+      <div class="article-meta muted small">Playbook · 28 Oct 2026 · 10 min read</div>
+
+      <p class="muted" style="font-size:18px">Every team building a "chat with your documents" feature makes the same two mistakes in the same order: they chunk documents on a fixed character count, and they ship before they can measure retrieval quality. The model is rarely the problem. When a RAG chatbot gives confident nonsense, the right answer was usually never retrieved — garbage in, fluent prose out. Here is the build order that avoids both traps, using components you can assemble in a week.</p>
+
+      <h2>The pipeline, end to end</h2>
+      <p>RAG is five stages, and quality lives mostly in stages two and three:</p>
+      <ol>
+        <li><b>Ingest.</b> Pull documents from their source, parse them into clean text, and attach metadata (source, title, section, date, permissions).</li>
+        <li><b>Chunk.</b> Split text into retrievable units sized for meaning, not for a token budget.</li>
+        <li><b>Retrieve.</b> Embed a query, search a vector index, optionally blend in keyword search, and rerank the candidates.</li>
+        <li><b>Generate.</b> Stuff the top results into the prompt with instructions to cite and to abstain.</li>
+        <li><b>Evaluate.</b> Measure whether the right chunks came back and whether the answer used them honestly.</li>
+      </ol>
+      <p>Notice what is missing from that list: fine-tuning. For a document chatbot, fine-tuning is almost always the wrong first move — it teaches style, not facts, and it cannot cite. Everything below assumes you skip it.</p>
+
+      <h2>Chunk around structure, not character counts</h2>
+      <p>The fixed-512-token chunk is the default because it is easy, not because it is good. Documents have structure — headings, lists, tables, code blocks — and a chunk that cuts a table in half or separates a heading from its section retrieves badly. Three rules that survive contact with real documents:</p>
+      <ul>
+        <li><b>Split on structure first, size second.</b> Chunk at heading boundaries; fall back to paragraphs within long sections. Most sections will land in a reasonable size range without a hard limit.</li>
+        <li><b>Keep the header trail.</b> Prepend the section path to each chunk ("Product Docs &gt; Billing &gt; Refunds") so an embedding for a fragment still carries its context. This one change fixes more retrieval misses than any model upgrade.</li>
+        <li><b>Overlap less than you think.</b> With structural chunking, small overlaps (a sentence or two) are enough. Large overlaps inflate your index and surface near-duplicate results that crowd out better ones.</li>
+      </ul>
+      <p>Tables deserve their own handling: extract them as structured rows with their caption attached, rather than flattening them into prose the embedder will mangle.</p>
+
+      <h2>Metadata is your second search engine</h2>
+      <p>Every chunk should carry: source document, document type, section, publication or update date, and — for anything internal — an access-control tag. Two reasons this pays off immediately:</p>
+      <ul>
+        <li><b>Filtered retrieval beats smarter models.</b> "What changed in the 2026 pricing?" should filter to the pricing doc family before the vector search runs. A decent embedding with a hard date filter beats a great embedding searching everything.</li>
+        <li><b>Permissions are a retrieval problem, not a generation problem.</b> If a user must not see a document, the chunk must never enter the prompt. Enforce at query time, per user, in the retrieval layer. Filtering the model's answer afterwards is too late and eventually leaks.</li>
+      </ul>
+      <p>This is also where managed vector databases earn their keep: <a href="../tools.html?cat=Data">Pinecone</a> popularised metadata filtering alongside vector search, and <a href="../tools.html?cat=Data">Qdrant</a> implements filtering deeply enough that many teams drop a separate database for the same job. If you would rather own the infra, Qdrant's open-source core runs anywhere; Pinecone's starter tier is the faster path to a working prototype.</p>
+
+      <h2>Hybrid search is the default, not an upgrade</h2>
+      <p>Pure vector search fails predictably on exact tokens: product codes, error messages, person names, API flags. Embeddings blur "ERR_CONN_RESET_104" into semantic mush. Pure keyword search fails the other way — right words, wrong meaning. Production retrieval blends both:</p>
+      <ul>
+        <li>Run vector search and keyword (BM25-style) search in parallel.</li>
+        <li>Merge with reciprocal rank fusion or a learned reranker.</li>
+        <li>Add a cross-encoder reranker over the top 30–50 candidates, keep the top 5–8 for the prompt.</li>
+      </ul>
+      <p>Reranking is the cheapest quality jump in the whole pipeline. The retrieval step is fast and fuzzy on purpose; the reranker is slow and precise on purpose, and it only sees a handful of candidates. If you skip everything else in this section, do not skip the reranker.</p>
+
+      <h2>Generation: cite, abstain, and quote</h2>
+      <p>The generation prompt is short and strict. Three non-negotiables:</p>
+      <ul>
+        <li><b>Answer only from the provided context.</b> Not "primarily from" — only. If the context does not contain the answer, say so. An abstention is a correct answer; a hallucinated one is a support ticket.</li>
+        <li><b>Cite chunk IDs inline.</b> Number the retrieved chunks and require bracketed citations. This lets the UI show sources and lets your eval pipeline check grounding automatically.</li>
+        <li><b>Prefer quoting.</b> Ask the model to quote the relevant sentence before paraphrasing. Quoted sentences are checkable; paraphrases are not.</li>
+      </ul>
+      <p>Keep the system prompt small. Most "the chatbot ignored my instructions" reports trace to a bloated prompt competing with 8,000 tokens of retrieved context for the model's attention.</p>
+
+      <h2>Evaluate before you tune anything</h2>
+      <p>You cannot improve what you cannot see, and RAG has two failure surfaces that need separate measurement:</p>
+      <ul>
+        <li><b>Retrieval quality.</b> For a set of real questions, is the right chunk in the top-k? This is ordinary information-retrieval metrics — recall, MRR — and it needs a question set, not a benchmark you downloaded. Mine 50–100 questions from support tickets, search logs or the docs' own FAQ. This is an afternoon of work that outperforms every prompt hack.</li>
+        <li><b>Answer quality.</b> Is the answer grounded in the cited chunks? Faithfulness checks are where LLM-as-judge tooling is genuinely useful — with the caveat that judges are noisy, so spot-check their verdicts.</li>
+      </ul>
+      <p><a href="../tools.html?cat=Data">Langfuse</a> gives you tracing and evals with a self-hostable core, so every production answer is inspectable — you see the retrieved chunks, the prompt, and the response for each conversation. <a href="../tools.html?cat=Data">Braintrust</a> covers the same ground with stronger experiment workflows if you want dataset management and scoring in one hosted place. Either way, wire evals into the loop before you touch the embedding model or the chunk size: with a baseline, a change is a measurement; without one, it is a vibe.</p>
+
+      <h2>What each layer costs</h2>
+      <p>The honest cost picture for a first version:</p>
+      <ul>
+        <li><b>Vector store:</b> free at prototype scale. Pinecone's starter and Qdrant's self-hosted both carry a real workload at zero spend.</li>
+        <li><b>Embeddings:</b> negligible at most document volumes — re-embedding a few thousand pages is cents on any major provider.</li>
+        <li><b>Generation:</b> the dominant cost, scaling with users, not documents. A reranker that trims the prompt from ten mediocre chunks to five good ones pays for itself twice — in quality and in tokens.</li>
+        <li><b>Observability:</b> Langfuse's self-hosted tier is free; hosted plans are modest. Do not skip this line item to save pocket change — flying blind is the expensive option.</li>
+      </ul>
+
+      <h2>The build order, condensed</h2>
+      <ol>
+        <li>Parse docs, extract structure, attach metadata. Reject any pipeline that cannot carry a section path.</li>
+        <li>Chunk on headings, prepend the header trail, extract tables separately.</li>
+        <li>Load into a vector store with metadata filtering (<a href="../tools.html?cat=Data">Pinecone</a> if you want managed, <a href="../tools.html?cat=Data">Qdrant</a> if you want open source). For the surrounding orchestration, <a href="../tools.html?cat=Automation">LangChain</a> or plain code both work — the framework matters less than the chunking rules above.</li>
+        <li>Add hybrid retrieval and a reranker from day one. This is not optimisation; it is the baseline.</li>
+        <li>Strict generation prompt: context-only answers, inline citations, quote before paraphrase.</li>
+        <li>Build a 50-question eval set from real user questions. Trace everything through <a href="../tools.html?cat=Data">Langfuse</a> or <a href="../tools.html?cat=Data">Braintrust</a>.</li>
+        <li>Only then tune chunk size, embeddings, or prompts — one change per experiment, measured against the eval set.</li>
+      </ol>
+      <p>Teams that follow this order usually ship a useful chatbot in one to two weeks. Teams that start by choosing between embedding models spend the same two weeks and cannot explain why their bot is still wrong.</p>
+
+      <h2>Bottom line</h2>
+      <p>RAG is a retrieval system with a language model bolted on the front, not the other way around. Chunk on structure, filter on metadata, blend keyword and vector search, rerank, cite, and measure — and the "which model" question mostly answers itself. For the full tooling landscape across every stage, browse the <a href="../tools.html?cat=Data">data category</a>, and for the security side of letting a model read your private documents, read <a href="./securing-llm-apps.html">why prompt-level defences fail</a>.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

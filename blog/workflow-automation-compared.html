@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow Automation Compared: Zapier vs Make vs n8n vs Activepieces | TimeSingularity</title>
+<meta name="description" content="Four automation platforms, four different bets: the biggest app catalog, the visual canvas, the self-hosted power tool, and the open-source middle ground. How to choose in ten minutes.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/workflow-automation-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Workflow Automation Compared: Zapier vs Make vs n8n vs Activepieces">
+<meta property="og:description" content="You are not choosing an app catalog. You are choosing where your logic lives, who can read it, and what a runaway loop costs.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/workflow-automation-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Workflow Automation Compared: Zapier vs Make vs n8n vs Activepieces",
+ "datePublished":"2026-11-21","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Workflow Automation Compared: Zapier vs Make vs n8n vs Activepieces</h1>
+      <div class="article-meta muted small">Comparison · 21 Nov 2026 · 11 min read</div>
+
+      <p class="muted" style="font-size:18px">Every automation platform now has AI steps, a visual editor, and a free tier that gets you started. That surface similarity is why people pick wrong. Underneath, the four platforms make genuinely different bets about where your logic lives, who is allowed to read and change it, and what happens when a workflow misfires at three in the morning. Pick the wrong bet and you will not notice for months — until the bill spikes or someone asks why customer data is flowing through a third party.</p>
+
+      <h2>The three questions that actually decide it</h2>
+      <p>Ignore the feature grids. Three properties change how your automation life feels after month three:</p>
+      <ul>
+        <li><b>Where does the logic live?</b> On the vendor's cloud, or on hardware you control? This decides your data exposure, your compliance story, and whether a price change can ever hold you hostage.</li>
+        <li><b>What does a mistake cost?</b> Every platform meters something different — tasks, operations, executions. A poorly designed workflow that loops or processes high-volume data can be cheap on one meter and ruinous on another.</li>
+        <li><b>Who can maintain it?</b> A marketing manager with no code, a developer who wants real branches and error handling, or a team that needs to hand automations between the two.</li>
+      </ul>
+      <p>Answer those honestly and the right platform usually picks itself.</p>
+
+      <blockquote>The meter matters more than the feature list. Task-based, operation-based and execution-based pricing reward completely different workflow designs — a loop that is free on one platform is a bill on another.</blockquote>
+
+      <h2>Zapier — the biggest catalog, the lowest ceiling on complexity</h2>
+      <p><a href="https://zapier.com" target="_blank" rel="noopener">Zapier</a> is the category default, and its real moat is the app catalog: several thousand integrations, and the long tail of SaaS tools tends to show up there first, if it shows up anywhere. If your workflow is "when this happens in app A, do this in app B," Zapier is the fastest path from idea to running automation, and the least likely to break when an API changes — that maintenance burden is what you are actually paying for.</p>
+      <p><b>Strength:</b> breadth and reliability. Non-technical teammates can ship their own automations without help. <b>Weakness:</b> complex logic gets awkward. Deep branching, loops over large datasets, and error handling are possible but fight the product's grain. Task-based pricing also means high-volume automations get expensive fast — moving a thousand-row CSV through a Zap is paying per row for the privilege.</p>
+      <p><b>Pick it if</b> your automations are mostly linear A-to-B glue across many different SaaS apps, built and owned by non-developers.</p>
+
+      <h2>Make — the visual canvas for real branching</h2>
+      <p><a href="https://www.make.com" target="_blank" rel="noopener">Make</a> (formerly Integromat) is the visual logic tool. Its canvas shows routes, filters, iterators and aggregators as actual shapes, so a workflow with conditional branches reads like a flowchart instead of a long list of steps. For anything with real decision logic — "route the lead differently by region, deduplicate against a sheet, then fan out to three channels" — Make handles it far more comfortably than Zapier.</p>
+      <p><b>Strength:</b> the best power-to-clarity ratio for complex visual logic, and an operations-based meter that is usually kinder to data-heavy workflows than per-task pricing. <b>Weakness:</b> the canvas is still a vendor cloud, so the data question remains. And the power cuts both ways: an iterator set up wrong can silently multiply your operation count. Someone on the team needs to actually understand the canvas.</p>
+      <p><b>Pick it if</b> your workflows have genuine branching and volume, and you have someone willing to learn the visual model properly.</p>
+
+      <h2>n8n — the self-hosted power tool</h2>
+      <p><a href="https://n8n.io" target="_blank" rel="noopener">n8n</a> is the answer for teams that flinch at sending customer data through another company's cloud. It is source-available and designed to be self-hosted, so the execution engine can run on your own infrastructure, next to your database, behind your firewall. The node-based editor goes deeper than Make's: code nodes in JavaScript or Python, custom error workflows, and a library of nodes that keeps growing with the AI tooling ecosystem — agent and LLM steps are first-class citizens rather than bolt-ons.</p>
+      <p><b>Strength:</b> data control and raw capability. If you can run a Docker container, you can run automations with no per-execution bill and no third party in the middle. <b>Weakness:</b> you own the operations. Updates, backups, and the occasional broken node after an upgrade are now your problem, and the initial learning curve is the steepest of the four. The cloud offering exists, but self-hosting is the reason people choose n8n.</p>
+      <p><b>Pick it if</b> you have (or can hire) someone technical, and data residency or execution volume makes vendor pricing and vendor clouds unacceptable.</p>
+
+      <h2>Activepieces — the open-source middle ground</h2>
+      <p><a href="https://www.activepieces.com" target="_blank" rel="noopener">Activepieces</a> sits deliberately between the extremes: open source and self-hostable, but with a friendlier, more Zapier-like experience than n8n. Integrations are packaged as "pieces," the community builds them, and the team ships new ones quickly — the catalog is much smaller than Zapier's but growing, and writing your own piece is a realistic afternoon rather than a project.</p>
+      <p><b>Strength:</b> the lowest-friction way to get a self-hosted automation platform that a non-developer can actually use day to day. <b>Weakness:</b> the smaller integration catalog is a real constraint — check that your specific apps are covered before committing — and very deep logic still belongs on n8n.</p>
+      <p><b>Pick it if</b> you want self-hosting for the data story but refuse to maintain a developer-grade tool.</p>
+
+      <h2>How to decide in ten minutes</h2>
+      <ol>
+        <li><b>List your apps.</b> If the long tail of your integrations only exists on Zapier, the decision makes itself — a missing integration costs more than any pricing difference.</li>
+        <li><b>Check the data.</b> If customer PII flows through the workflows and you have compliance pressure, Zapier and Make are already compromised; choose between n8n and Activepieces.</li>
+        <li><b>Estimate volume.</b> High row counts or message throughput: favor execution-based or self-hosted metering over per-task. Do the math on your busiest imagined workflow, not your quietest real one.</li>
+        <li><b>Match the maintainer.</b> Non-technical owner: Zapier or Activepieces. Visual thinker: Make. Engineer: n8n.</li>
+      </ol>
+      <p>One practical note: these are not exclusive. A common pattern is Zapier for the long-tail SaaS glue, n8n self-hosted for the data-heavy or AI-heavy core. Migrating later is painful, so start on the platform that matches your <i>constraints</i> — data, volume, maintainer — not the one with the nicest onboarding.</p>
+
+      <p>Browse the rest of the <a href="../tools.html?cat=Automation">automation category</a>, or read <a href="./build-rag-chatbot.html">Build a RAG Chatbot Over Your Own Docs</a> for the AI-heavy workflows that usually end up self-hosted.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Categories</h4><ul>
+        <li><a href="../tools.html?cat=LLM %26 Chat">LLM &amp; Chat</a></li>
+        <li><a href="../tools.html?cat=Image">Image</a></li>
+        <li><a href="../tools.html?cat=Video">Video</a></li>
+        <li><a href="../tools.html?cat=Code">Code</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=SEO %26 Writing">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

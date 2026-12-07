@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Image Generators Compared: Ideogram vs Recraft vs FLUX vs Firefly | TimeSingularity</title>
+<meta name="description" content="The best image generators are no longer single models. Ideogram, Recraft, FLUX and Firefly are four different meters, rights policies and editing surfaces. Here is how to choose.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-image-generators-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Image Generators Compared: Ideogram vs Recraft vs FLUX vs Firefly">
+<meta property="og:description" content="Four image platforms, four different meters: weekly credits, per-second video, open weights and commercial-safety guarantees. Prices verified against vendor pages.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-image-generators-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI Image Generators Compared: Ideogram vs Recraft vs FLUX vs Firefly",
+ "datePublished":"2026-12-01","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>AI Image Generators Compared: Ideogram vs Recraft vs FLUX vs Firefly</h1>
+      <div class="article-meta muted small">Comparison · 01 Dec 2026 · 8 min read</div>
+
+      <p class="muted" style="font-size:18px">"Which image generator is best" stopped being a useful question when the leading tools stopped being single models. Ideogram now runs third-party video models behind one API. Recraft routes your prompt to Nano Banana, Seedream, GPT Image or FLUX. Firefly sits on top of Adobe, Google and OpenAI models. Black Forest Labs sells both an API and downloadable weights. What you are actually buying is a meter, a rights policy and an editing surface — and on those three axes these four tools are nowhere near interchangeable.</p>
+
+      <h2>The four axes that decide the purchase</h2>
+      <p><strong>Model access</strong> is whether you get one house model or a router to several. A router means one account and one bill across models, but also means the tool itself is a layer you do not control. <strong>The meter</strong> is what actually consumes budget: weekly credits, per-generation credits, per-second of video, or prepaid API balance. A cheap subscription with an expensive meter can cost more than a pricey subscription with a generous one. <strong>Rights</strong> cover whether free outputs are public, whether you may use them commercially, and whether your uploads train anyone's model. <strong>Editing surface</strong> is the distance from a generated file to a finished asset: text rendering, background removal, upscaling, resizing, a timeline. Every tool below wins on one or two axes and compromises on the rest.</p>
+
+      <h2>Ideogram — readable text, now a platform</h2>
+      <p>Ideogram started with a narrow claim: text you can actually read inside an image. That still anchors the product. Ideogram 4.6 renders at up to 4K with precise creative control, 4.5 holds detail across repeated edits, 4.0 is the open-weight model you can run locally, and Ideogram Vector outputs editable SVG. For posters, packaging, signage and logos this remains the clearest reason to pick one tool over another.</p>
+      <p>The bigger change is that Ideogram is no longer just its own models. Its API covers image and vector generation plus third-party video models, billed per second of output: as of the November 30, 2026 pricing catalog, Seedance 2.5 starts at US $0.103 per second at 480p, MiniMax Hailuo 3 at $0.05, and Kling 4.0 at $0.157 per second at 720p. One prepaid credit balance covers them, the model name is part of the API URL, and a dry run prices a request before billing it. MCP support connects generation to Claude, Cursor and other clients, so agents can create and edit without leaving the workflow.</p>
+      <p>The free plan has an asymmetry worth knowing: accounts that sign in with Google, Apple or Microsoft receive weekly credits, while email-and-password signups get none, and everything generated on the free plan is public. Paid tiers (Plus, Pro, Team) keep new images private until you publish them; Enterprise adds SSO, SOC 2 auditing and a commitment that enterprise inputs are not used to train shared models.</p>
+
+      <h2>Recraft — style systems and the model router</h2>
+      <p>Recraft is built around repeatable visual style: a Style Library, custom styles, and a paid tier that applies your styles across several third-party models. The router is real — Basic and above can call Nano Banana, Seedream, GPT Image and FLUX alongside Recraft's own models, through both the app and Recraft's MCP for Claude, ChatGPT and Cursor. Up to 20 images per generation and parallel jobs make it a volume tool rather than a one-image toy.</p>
+      <p>Its meter is credit-based and tiered by throughput. At list price, Basic is $10 a month for 1,000 credits, Pro is $16 for 2,000 credits and video generation (Kling, Grok Imagine Video, Veo, Seedance), and Teams is $17.58 per seat with shared styles, central billing and SSO. There is a genuine free tier — three generations per style per day — but images are public, commercial use is excluded, and only Recraft's own models are available.</p>
+      <p>One timing caveat: the vendor page shows a Black Friday promotion of 40% off annual plans ending December 1, 2026, which brings Basic to $6 and Pro to $9.60 per month billed yearly. Judge the tool on the list price, not the promo, if you are deciding after that date.</p>
+
+      <h2>FLUX — the model lab, two doors</h2>
+      <p>FLUX 3 from Black Forest Labs is not an editor in the same sense. It is a single multimodal model spanning image, video, audio and action prediction — up to 20-second clips with native audio, from text, an image or keyframes, with multiple shots in one generation. The trade-off is deliberate: you get two distribution paths rather than a polished studio.</p>
+      <p>The first door is an API aimed at production workloads, with documentation and a dashboard. The second is open weights, downloadable from Hugging Face and GitHub, which you can deploy on your own infrastructure, fine-tune and customize under a license. Enterprise adds SOC 2 and ISO 27001 attestations. There is a browser playground for trying models before committing. If your requirement is data residency, custom fine-tuning or no per-call bill at volume, this is the only option in this comparison that offers it. If you want background removal and ad resizing in the same tab, it is the wrong shape of tool.</p>
+
+      <h2>Adobe Firefly — the rights-first studio</h2>
+      <p>Firefly is the most complete studio of the four: generate and edit images, video and audio in one place, from text-to-image and image-to-video to music, speech, sound effects, upscaling, object removal and canvas expansion. Firefly Boards handles moodboards, Firefly Graph builds repeatable workflows, and the AI Assistant plans a multi-step job in conversation. The free tier gives daily generations.</p>
+      <p>Its distinguishing claim is legal rather than technical. Adobe models never train on what you create or upload, and everything generated with Firefly models is safe for commercial use. Paid plans add monthly credits, queueing, and access to partner models from providers including Google and OpenAI — so this is also a router, but one whose defaults are chosen for brand risk. It is the natural fit if your team already lives in Creative Cloud and the deliverable must be finished, not just generated. The cost is that you are inside Adobe's ecosystem; if you want raw model access or open weights, go elsewhere.</p>
+
+      <h2>How to choose</h2>
+      <p>Pick by the job, not the leaderboard. Need readable text in a poster, label or logo, or one API that also does video by the second? Ideogram. Need a repeatable house style across several models under one subscription? Recraft — at list price, after checking whether the promotion is still live. Need to self-host, fine-tune or avoid a per-call bill at scale? FLUX open weights. Need commercial-safety assurances and a finished asset inside an existing design workflow? Firefly.</p>
+      <p>Then check the two numbers that quietly decide satisfaction: what a failed fifth attempt costs, and what happens to the output when you are on the free plan. A tool that publishes your images by default is cheap for a reason. A router that bills per second makes experimentation expensive unless you know which model you are calling. Neither problem shows up in a benchmark clip.</p>
+
+      <h2>The bottom line</h2>
+      <p>None of these four wins on "best image." They disagree about where the model lives, what the meter charges and who carries the rights risk — and those disagreements are your decision criteria. Verify the current price on the vendor page before committing: this category reprices frequently, and promotional tiers especially do not last. The right generator is the one whose meter you can predict and whose output you can defend.</p>
+    </div>
+  </div>
+</article>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./build-rag-chatbot.html">RAG playbook</a></li>
+        <li><a href="./getting-cited-by-ai-search.html">GEO playbook</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Dec 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

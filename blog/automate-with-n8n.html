@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship Your First n8n Automation in an Afternoon | TimeSingularity</title>
+<meta name="description" content="A concrete n8n build: a scheduled job that pulls a feed, enriches each item with an LLM node, writes rows to Google Sheets, and posts one Slack digest - with error handling that does not wake you at 3am.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/automate-with-n8n.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ship Your First n8n Automation in an Afternoon">
+<meta property="og:description" content="Node-by-node build of an n8n workflow: schedule trigger, feed, LLM enrichment, Google Sheets, Slack digest, and sane error handling.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/automate-with-n8n.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Ship Your First n8n Automation in an Afternoon",
+ "datePublished":"2026-10-03","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Ship Your First n8n Automation in an Afternoon</h1>
+      <div class="article-meta">Playbook · 2026-10-03</div>
+
+      <p class="muted" style="font-size:18px;font-style:italic">The goal is not "learn n8n". The goal is to delete one recurring chore from your week by dinner. Here is a single workflow - pull a feed, enrich it with an LLM, log it to a sheet, post a digest - built end to end, including the parts that keep it from crying wolf at 3am.</p>
+
+      <h2>What you are building</h2>
+      <p>Every weekday at 07:00, the workflow pulls a feed (a blog RSS feed, a competitor's sitemap, or a search result), keeps only items it has not seen before, sends each one to an LLM node to summarise and classify, appends a row per item to a Google Sheet, and then posts a single Slack message with the day's headlines. That replaces the manual "scroll, skim, copy into a doc" routine that eats twenty to forty minutes every morning. The same shape - trigger, fetch, enrich, store, notify - is the backbone of most useful automations, so once you have built it you can retarget it in ten minutes. It is also the shape most <a href="../tools.html">tools in the directory</a> hide behind a drag-and-drop canvas.</p>
+
+      <h2>The node graph, step by step</h2>
+      <ol>
+        <li><b>Schedule Trigger.</b> Set the interval to a cron expression rather than "every day". Weekdays only avoids a quiet weekend of noise.</li>
+        <li><b>RSS Read</b> (or an HTTP Request node against the sitemap). Give it the feed URL. This emits one item per entry.</li>
+        <li><b>Remove Duplicates.</b> Dedupe on the entry's <code>guid</code> or its link. This runs before any spend, which is the whole point.</li>
+        <li><b>Loop Over Items.</b> Split into batches of one so each item gets its own LLM call and its own row, and so a single bad item cannot poison the batch.</li>
+        <li><b>OpenAI</b> (the "message a model" operation). Summarise in one sentence, classify into a fixed set of tags, and return strict JSON.</li>
+        <li><b>Google Sheets - Append Row.</b> Map the LLM fields plus the original URL and date to columns.</li>
+        <li><b>Aggregate.</b> After the loop, collect the batch back into a single array for the digest.</li>
+        <li><b>Slack - Post Message.</b> Format the array into a short digest with the top items and a link to the sheet.</li>
+      </ol>
+
+      <p>The trigger's cron is the only place most people get the schedule wrong. Use the standard five-field form:</p>
+      <pre><code>0 7 * * 1-5
+# minute 0, hour 7, any day-of-month, any month, Mon-Fri only</code></pre>
+
+      <p>For the LLM node, make the model return structured output instead of prose you then have to parse. A compact instruction works better than a long one:</p>
+      <pre><code>Return JSON only, no prose:
+{"summary": "&lt;one sentence, max 25 words&gt;",
+ "tags": ["&lt;one of: funding, launch, research, policy&gt;"],
+ "score": &lt;1-5 newsworthiness&gt;}</code></pre>
+
+      <h3>Credentials and the boring safety stuff</h3>
+      <p>The feed needs nothing. Everything else needs a credential, and each one has a footgun:</p>
+      <ul>
+        <li><b>OpenAI.</b> Create a project API key, and cap its monthly spend in the provider dashboard. A workflow bug that loops is a bill before it is an error.</li>
+        <li><b>Google Sheets.</b> Use a Google Service Account credential, then share the target sheet with the service account's email address. This is more robust than personal OAuth, because nobody's password change can quietly break the job.</li>
+        <li><b>Slack.</b> Create an app, give the bot the <code>chat:write</code> scope, install it, and invite the bot to the target channel. A bot that is not in the channel fails silently on some plans.</li>
+      </ul>
+      <p>Keep one credential per service, not per node, so a rotation is a single edit. Store the sheet id and channel id as workflow settings, not scattered across nodes.</p>
+
+      <h2>Error handling that does not wake you at 3am</h2>
+      <p>The default failure mode of a naive workflow is silence: it stops, nothing tells you, and you find out a week later. Fix that with three cheap settings.</p>
+      <ol>
+        <li><b>Retry the flaky nodes.</b> On the LLM and Sheets nodes, turn on <code>retryOnFail</code> with three tries and a few seconds between them. Most failures are a transient 429 or a timeout, and a retry clears them without a human.</li>
+        <li><b>Fail loudly, in one place.</b> Add a separate workflow whose trigger is the Error Trigger node. It posts to a <code>#automation-errors</code> channel with the workflow name, the node, and the error message. Now any failure produces exactly one message in a channel you already read.</li>
+        <li><b>Make retries safe.</b> Only write the dedupe marker after the LLM and Sheets steps succeed, so a failed item is retried on the next run instead of being lost. Never mark an item as "done" before the expensive step.</li>
+      </ol>
+
+      <blockquote>Rule of thumb: a workflow that fails silently is not automation, it is a time bomb. If a failure cannot reach a channel you read, you have not built monitoring - you have only built a delay.</blockquote>
+
+      <p>Two more guardrails worth ten minutes each. First, keep the LLM node's batches small and enable its built-in rate limiting, so a backlog does not hammer the API and trip every limit at once. Second, add a cheap <code>IF</code> node after the LLM that checks the JSON parsed and the required fields exist; route the failures to the error channel rather than letting a malformed row into the sheet. This is the same generate-then-verify pattern we describe in <a href="./ai-agent-stack-2026.html">the agent stack playbook</a>, and it is why that pattern survives contact with production.</p>
+
+      <h2>Cost and run volume</h2>
+      <p>The economics are boring, which is the point. Here is the shape for a 20-item-a-day feed, five days a week:</p>
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Unit</th><th>Typical cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>n8n hosting</td><td>Cloud Starter plan, or self-host on a small VPS</td><td>~$20-25/mo cloud, or ~$5/mo self-hosted</td></tr>
+          <tr><td>LLM enrichment</td><td>Per item, ~1,200 tokens in and out on a small model</td><td>Fractions of a cent per item</td></tr>
+          <tr><td>Google Sheets API</td><td>Append row</td><td>Free within normal quota</td></tr>
+          <tr><td>Slack</td><td>Bot message</td><td>Free</td></tr>
+        </tbody>
+      </table>
+      <p>Worked example: 20 items a day times 5 days is 100 items a week. On a small model priced at roughly $0.15 per million input tokens and $0.60 per million output tokens, 100 items at about 1,200 total tokens each lands well under ten cents a week. The real cost is the hosting seat, not the model calls, which is why capping spend and deduping before you call the model matter more than shaving the model size. If you later point the same workflow at content generation, keep the spend logic in mind - see <a href="./seo-content-machine.html">the SEO content machine</a> for where a pipeline like this one gets expensive.</p>
+
+      <h2>What to do this week</h2>
+      <ol>
+        <li>Pick one chore you do every morning and write down its trigger, source, transformation, and destination.</li>
+        <li>Build only the trigger, fetch, and store nodes. Confirm rows land in the sheet before adding the LLM.</li>
+        <li>Add the LLM node with a strict JSON schema, then add the dedupe node in front of it so retries never double-pay.</li>
+        <li>Create the Error Trigger workflow and post a test failure to your error channel. If the message arrives, you are done.</li>
+        <li>Let it run for a week before you trust it, and check the sheet daily. Only then remove the manual routine.</li>
+      </ol>
+
+      <p>If you would rather buy than build, the <a href="../tools.html?cat=Automation">automation tools in the directory</a> cover hosted alternatives, and most of them import the same node graph you just built. More on picking between them sits alongside the <a href="./newsletter-monetization.html">newsletter monetization playbook</a>, where the same feed-and-digest pattern is how a lot of paid briefs get assembled.</p>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://docs.n8n.io/" rel="noopener nofollow" target="_blank">n8n documentation</a> - nodes, credentials, and the Schedule Trigger.</li>
+        <li><a href="https://docs.n8n.io/flow-logic/error-handling/" rel="noopener nofollow" target="_blank">n8n error handling</a> - the Error Trigger workflow pattern used above.</li>
+        <li><a href="https://platform.openai.com/docs" rel="noopener nofollow" target="_blank">OpenAI API documentation</a> - chat completions and structured output.</li>
+        <li><a href="https://developers.google.com/sheets/api" rel="noopener nofollow" target="_blank">Google Sheets API</a> - append and service-account authentication.</li>
+      </ul>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI App Builders Compared: Lovable vs Bolt vs v0 vs Replit | TimeSingularity</title>
+<meta name="description" content="Four prompt-to-app tools, four different meters: daily messages, tokens, credits, compute. What each one actually hands you at the end — verified pricing as of November 2026.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-app-builders-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI App Builders Compared: Lovable vs Bolt vs v0 vs Replit">
+<meta property="og:description" content="The feature lists look identical. The meters do not: messages per day, tokens, credits, or compute hours. That difference decides your bill and your exit path.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-app-builders-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI App Builders Compared: Lovable vs Bolt vs v0 vs Replit",
+ "datePublished":"2026-11-24","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>AI App Builders Compared: Lovable vs Bolt vs v0 vs Replit</h1>
+      <div class="article-meta muted small">Comparison · 24 Nov 2026 · 12 min read</div>
+
+      <p class="muted" style="font-size:18px">Type a sentence, get a working app. All four of these tools do that, and their demo videos are nearly interchangeable. The differences that matter show up in week three: what the meter is counting, what you can export when you leave, and who is expected to fix the thing when it breaks at 2am. We checked every plan and price on the vendors' own pricing pages on 24 November 2026 — no affiliate blog numbers, no stale screenshots.</p>
+
+      <h2>The three questions that decide it</h2>
+      <p>Feature grids are useless here because the tools converge on the same checklist. Three properties diverge for years:</p>
+      <ul>
+        <li><b>What is metered?</b> Daily messages, monthly tokens, credits, or compute. A tool that charges per message punishes debugging; one that charges per token punishes large codebases; one that charges for compute punishes leaving the app running.</li>
+        <li><b>What do you own at the end?</b> A git repository you can host anywhere, a zip of source files, or an app that only runs inside the vendor's runtime. This is your exit price.</li>
+        <li><b>Who debugs it?</b> A non-technical founder, a front-end developer who wants clean React, or a team that needs a real shell, a database and a deployment target in one place.</li>
+      </ul>
+
+      <blockquote>The meter is the product. Every one of these tools generates a decent first draft — the bill arrives when you iterate, and iterating is the entire job.</blockquote>
+
+      <h2>v0 — the front-end specialist that ends in a pull request</h2>
+      <p><a href="https://v0.app" target="_blank" rel="noopener">v0</a> is Vercel's generator, and it is deliberately narrower than the others: it is very good at React and Next.js interfaces, typically Tailwind plus shadcn/ui components, and it wires straight into a Vercel project and GitHub. Ask it for a marketing page, a dashboard shell, or a settings screen and you get production-shaped components rather than a black box. Ask it for a cron job and a Postgres schema and you are using the wrong tool.</p>
+      <p><b>Pricing (verified 24 Nov 2026):</b> Free is $0 with $5 of one-time credits and a 7-messages-per-day ceiling; Plus is $30 per user per month with $30 of included monthly credits plus $2 of free daily credits; Business is $100 per user per month and adds training opt-out by default; Enterprise is custom. On top of the subscription, Vercel publishes per-token rates for its own models — v0 Mini at $0.10 per million input tokens, v0 Pro at $2, v0 Max at $4 and v0 Max Fast at $8, with output at $0.50, $10, $20 and $40 respectively per million. That pricing structure tells you what v0 thinks it is: a metered model product with a UI on top, not an all-you-can-eat seat.</p>
+      <p><b>Strength:</b> the cleanest output of the four, and the only one where the end state is obviously "merge this PR." <b>Weakness:</b> the free tier's 7 messages a day is a taster, not a workday, and the 7-per-day limit is exactly the sort of meter that makes debugging feel expensive. <b>Pick it if</b> a developer is in the loop and you want a UI built fast inside an existing Next.js codebase.</p>
+
+      <h2>Bolt — full-stack in a browser tab, metered in tokens</h2>
+      <p><a href="https://bolt.new" target="_blank" rel="noopener">Bolt</a> (from StackBlitz) runs the whole project inside the browser using WebContainers: a real Node runtime, a terminal, a preview, no local install. It will scaffold a full-stack app — front end, server routes, a database — and deploy it without you leaving the tab. For someone on a locked-down work laptop, that is a genuinely different capability rather than a nicer chat box.</p>
+      <p><b>Pricing (verified 24 Nov 2026):</b> Free is $0 forever with a 300K-token daily limit, 1M tokens per month, up to 3 collaborators and Bolt branding on published sites. Pro is $25 per month: no daily cap, starting at 10M tokens per month, custom domains, no branding, and unused tokens roll over. Teams is $30 per member per month with shared capacity and admin controls. Enterprise is custom.</p>
+      <p><b>Strength:</b> token metering is the fairest of the four for real work, because a long debugging session that reads a big codebase is priced by what it consumes rather than by how many times you pressed enter. The 10M-token monthly floor is substantial, and rollover means a quiet month is not wasted money. <b>Weakness:</b> the browser runtime is the product and also the constraint — heavy native dependencies and long-running background jobs are where WebContainers stop being magic, and file uploads are capped at 100MB on Pro. <b>Pick it if</b> you want a full app plus hosting in one tab and you are comfortable reasoning about token spend.</p>
+
+      <h2>Lovable — credit metering aimed at non-developers</h2>
+      <p><a href="https://lovable.dev" target="_blank" rel="noopener">Lovable</a> is the most opinionated about its audience: people who have never opened a terminal. Chat-driven edits, a hosted backend (Supabase under the hood) attached for you, publishing to a <i>lovable.app</i> subdomain in one click, and GitHub sync when you want to leave. The whole product is arranged so that "I have an idea for an app" can become a URL the same afternoon.</p>
+      <p><b>Pricing (verified 24 Nov 2026):</b> Free is $0 with 5 <i>lovable.app</i> domains and invite-only publishing. Pro is $25 per month with 100 credits, credit rollover, custom domains, per-member credit limits, design systems and the badge removed. Business is $50 per month with 100 credits plus a team workspace, role-based access, SSO and a security center. Enterprise is volume-priced on a platform fee and adds SCIM, audit logs and EU inference.</p>
+      <p><b>Strength:</b> the lowest floor for a non-technical founder, and credit-based pricing is easy to reason about in advance — 100 credits is a visible budget you can pace. GitHub sync means the exit path is real. <b>Weakness:</b> credits are a coarser unit than tokens, so a single ambitious refactor can eat a surprising slice of the month, and top-ups are how the $25 plan quietly becomes a $75 plan. The generated stack is also the vendor's choice, not yours. <b>Pick it if</b> you are shipping an MVP and you would rather pay for opinionated defaults than make architectural decisions.</p>
+
+      <h2>Replit — the everything environment, priced as compute</h2>
+      <p><a href="https://replit.com" target="_blank" rel="noopener">Replit</a> is the oldest idea here and the broadest: a cloud IDE, a runtime, a database, hosting and an agent, for any language rather than one framework. It is the only one of the four where "build the app, then keep it running for two years" is the same product. That breadth is why its pricing looks nothing like the others.</p>
+      <p><b>Pricing (verified 24 Nov 2026):</b> Core is $20 per month, or $18 per month billed annually, and bundles up to 30 hours of chat on Free Mode, up to 60 projects on Free Mode, and $20 of credit toward more powerful models, with unlimited workspaces. Pro is $100 per month, or $90 billed annually: more Free Mode usage, $100 of credit toward the most powerful models, premium support, up to 15 collaborators and database rollback for 28 days. Enterprise is custom with SSO, SCIM and single-tenant options.</p>
+      <p><b>Strength:</b> one place for code, data, deploy and collaborators, plus the ability to run things the browser sandboxes cannot. Rollback on Pro is the most underrated feature in this comparison — agentic builders do occasionally wreck a schema. <b>Weakness:</b> the entry tier is generous in projects and stingy in agent capacity, so teams graduate to $100 per month fast, and the interface assumes more technical comfort than Lovable's. <b>Pick it if</b> you need a real environment with a shell, multiple services, and hosting that outlives the demo.</p>
+
+      <h2>The numbers side by side</h2>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Tool</th><th>Entry paid plan</th><th>What the meter counts</th><th>What you get at the end</th></tr></thead>
+        <tbody>
+          <tr><td>v0</td><td>$30/user/mo</td><td>Messages per day (free), then credits + per-token model rates</td><td>React/Next.js components, GitHub + Vercel deploy</td></tr>
+          <tr><td>Bolt</td><td>$25/mo</td><td>Tokens: 300K/day free, 10M/mo on Pro with rollover</td><td>Full-stack source in a repo, hosting, custom domain</td></tr>
+          <tr><td>Lovable</td><td>$25/mo</td><td>Credits: 100/mo on Pro and Business</td><td>Hosted app on your domain, GitHub sync, Supabase backend</td></tr>
+          <tr><td>Replit</td><td>$20/mo ($18 annual)</td><td>Chat hours on Free Mode + credit toward premium models</td><td>Anything you can run, hosted, with DB rollback on Pro</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Read that table as a description of failure modes rather than a price list. A v0 habit of "one more small change" costs a day of quota. A Bolt habit of pasting in a large file costs tokens. A Lovable habit of full-app refactors costs credits. A Replit habit of leaving agents running costs money in a way that feels like a phone bill.</p>
+
+      <h2>How to decide in ten minutes</h2>
+      <ol>
+        <li><b>Name the output.</b> A component library, a deployed MVP, or an app you will maintain for years? Components point to v0; MVP to Lovable or Bolt; long-lived app to Replit.</li>
+        <li><b>Check your exit.</b> Confirm the tool can push to your own GitHub repo before you write a line. All four can — verify it on day one, not on the day you want to leave.</li>
+        <li><b>Estimate iteration, not generation.</b> Generating v1 is cheap everywhere. Budget for thirty rounds of "make the table sortable" and pick the meter that punishes that least for your workflow.</li>
+        <li><b>Try the free tier on your real task.</b> A 7-message day or a 300K-token day tells you more in an hour than any comparison article — including this one.</li>
+      </ol>
+      <p>None of these replaces a developer for anything with payment flows, auth edge cases or compliance obligations. What they replace is the two weeks between an idea and something clickable, which is usually the difference between shipping and not.</p>
+
+      <p>Browse the full <a href="../tools.html?cat=Code">code category</a> for the rest of the stack, or read <a href="./terminal-coding-agents.html">Terminal Coding Agents Compared</a> if you would rather keep the code on your own machine, and <a href="./ai-coding-tools-compared.html">Cursor vs Claude Code vs Copilot</a> for the editor-side decision.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Categories</h4><ul>
+        <li><a href="../tools.html?cat=LLM %26 Chat">LLM &amp; Chat</a></li>
+        <li><a href="../tools.html?cat=Image">Image</a></li>
+        <li><a href="../tools.html?cat=Video">Video</a></li>
+        <li><a href="../tools.html?cat=Code">Code</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=SEO %26 Writing">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

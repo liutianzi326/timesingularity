@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow AI: How to Find the AI Tools Your Team Already Uses | TimeSingularity</title>
+<meta name="description" content="A practical playbook for inventorying shadow AI: which logs actually prove usage, what each signal misses, and the control ladder from block to sanction to provision — with the prompt-egress problem handled properly.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/shadow-ai-governance.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shadow AI: How to Find the AI Tools Your Team Already Uses">
+<meta property="og:description" content="You cannot govern what you cannot list. Five signals that prove AI usage, what each one misses, and why blocking is the wrong first move.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/shadow-ai-governance.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Shadow AI: How to Find the AI Tools Your Team Already Uses",
+ "datePublished":"2026-11-05","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Shadow AI: How to Find the AI Tools Your Team Already Uses</h1>
+      <div class="article-meta muted small">Playbook · 05 Nov 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">Nobody filed a ticket. That is the whole problem. An AI tool gets adopted because one person pasted a customer email into a chat box and got a useful answer in nine seconds — no procurement review, no security questionnaire, no line in the budget. Three months later the finance team asks why there are eleven recurring charges from companies nobody recognises, and the security team is asked to produce an inventory of AI systems that has never existed. This playbook is about building that inventory from evidence you already own, and then deciding what to do with it — because the reflex answer, blocking everything, is the one that makes the problem invisible instead of smaller.</p>
+
+      <h2>Three different things get called shadow AI</h2>
+      <p>Separate them, because they need different controls and they show up in different logs.</p>
+      <ul>
+        <li><b>Sanctioned tools, unsanctioned data.</b> The company pays for an assistant and people paste client contracts, source code or health data into it. The tool is approved; the usage is not. This is the most common case and the hardest to see, because the traffic goes to a domain you already allow.</li>
+        <li><b>Personal accounts on consumer tiers.</b> Someone signs up for a free plan with a work email, or a personal one, and uses it for work. Free tiers frequently reserve the right to train on inputs. The data leaves through a domain your allowlist may not even contain yet.</li>
+        <li><b>AI embedded in other SaaS.</b> The feature ships inside a product you already bought — a CRM that summarises calls, a support desk that drafts replies, a design tool that generates assets. There is no new vendor to discover, which is exactly why it never appears on an AI inventory.</li>
+      </ul>
+      <p>A fourth category, agentic tooling with credentials, deserves its own line: anything holding an OAuth token to your mail, drive or repository is a data-egress path with persistence, not a one-off prompt.</p>
+
+      <h2>Five signals, and what each one misses</h2>
+      <p>No single source is complete. The point of listing them side by side is to know your blind spot rather than pretend you have none.</p>
+      <table>
+        <thead><tr><th>Signal</th><th>What it proves</th><th>What it misses</th></tr></thead>
+        <tbody>
+          <tr><td>IdP app catalogue and OAuth grants</td><td>Which AI apps have been authorised with a work identity, and what scopes they hold</td><td>Anything used with a personal email; API keys created outside SSO</td></tr>
+          <tr><td>DNS / secure web gateway logs</td><td>Which AI domains are resolved, by which device, how often</td><td>Traffic on personal devices and phones; encrypted SNI on some setups; domains you have not yet classified</td></tr>
+          <tr><td>Corporate card and expense records</td><td>Paid subscriptions, including the ones someone expensed as "software"</td><td>Free tiers entirely; anything on a personal card awaiting reimbursement</td></tr>
+          <tr><td>Browser extension and endpoint telemetry</td><td>Extensions that read page content and post it elsewhere — the highest-risk category</td><td>Unmanaged devices; BYOD; anything installed before the agent</td></tr>
+          <tr><td>DLP and egress alerts</td><td>Actual data movement: source files, customer records, credentials leaving</td><td>Anything the policy does not define as sensitive yet</td></tr>
+        </tbody>
+      </table>
+      <p>The practical move is to run two of these before you buy anything. IdP grants plus DNS logs will produce a first-pass list in a day, and it will be longer than anyone expects. Expense records then convert that list into a spend number, which is the argument that gets budget approved.</p>
+
+      <h2>The control ladder: block is step four, not step one</h2>
+      <p>Organisations tend to jump straight to blocking, and blocking produces a specific failure: usage does not stop, it moves to personal phones and home networks where you have no telemetry at all. You have traded a visible risk for an invisible one.</p>
+      <p>Work the ladder in order.</p>
+      <ol>
+        <li><b>Observe.</b> For two to four weeks, log without enforcing. Classify domains into approved, review and blocked. Publish the classification internally so people know the rules exist.</li>
+        <li><b>Sanction.</b> Take the top three tools people actually use and put a company plan behind them, with the settings that matter switched on: no training on your data, SSO enforced, retention configured, audit log exported. Adoption you can see beats adoption you cannot.</li>
+        <li><b>Provision.</b> Give a supported path for the thing people were doing in secret — a licensed assistant with a data-handling agreement, or a self-hosted model for the workloads that can never leave. Most shadow AI exists because the approved path was slower or worse.</li>
+        <li><b>Block.</b> Reserve this for the residual: consumer tiers with training-on-input terms, browser extensions that scrape page content, tools with no security posture at all. Block last, and say why.</li>
+      </ol>
+      <p>Documented policy is what makes steps two through four defensible. If you need evidence collection for an audit, that is the job <a href="../tools.html?cat=Security%20%26%20Privacy">compliance automation platforms</a> like Vanta and Drata were built for — but they collect evidence about controls you have already decided on. They will not tell you which AI tools your team installed.</p>
+
+      <h2>The AI-specific problem: prompts are an egress channel</h2>
+      <p>Traditional DLP was designed around files and email. A prompt is neither. It is a few hundred tokens of context that may contain a customer name, a contract clause, a stack trace and an API key, formatted as prose. Regex rules built for credit card numbers catch the easy cases and miss the sentence that describes a merger.</p>
+      <p>Three controls do most of the work:</p>
+      <ul>
+        <li><b>Tenant-level data controls.</b> Enterprise tiers of the major assistants expose a switch for training-on-your-data and a retention window. Turning these on is free and removes the worst outcome — your data improving someone else's model. It is the first question to ask in any review.</li>
+        <li><b>Egress inspection at the proxy.</b> Inspect what leaves toward AI domains, not just which domains are contacted. This is the layer <a href="../tools.html?cat=Security%20%26%20Privacy">Nightfall AI</a> and similar DLP products operate in: classify the payload, alert or block on sensitive patterns, keep the audit trail.</li>
+        <li><b>Discovery for the agentic layer.</b> Once tools hold tokens and act on your behalf, the question changes from "what data went out" to "what can this agent reach." <a href="../tools.html?cat=Security%20%26%20Privacy">Noma Security</a> approaches it from that direction — enumerate the agents, then constrain the data and tools behind them.</li>
+      </ul>
+      <p>What does not work: a policy document that says "do not paste confidential information into AI tools." It shifts responsibility to the person least able to judge whether a paragraph is confidential, and it produces no evidence either way.</p>
+
+      <h2>A 30-day sequence that fits real teams</h2>
+      <p><b>Week 1 — inventory.</b> Export IdP OAuth grants, pull two weeks of DNS logs, sort AI domains into approved / review / blocked. Output: a list with owners, not a slide.</p>
+      <p><b>Week 2 — money.</b> Match that list against card and expense records. Output: monthly spend per tool, and the renewal dates. This is the number that unlocks the next step.</p>
+      <p><b>Week 3 — sanction the top three.</b> Buy the team plan for the tools with real usage. Configure no-training, SSO, retention. Announce the approved list and the reason it is shorter than the internet.</p>
+      <p><b>Week 4 — close the holes.</b> Block consumer tiers and scraping extensions. Route the remaining requests to a supported alternative. Re-run the inventory monthly — this is not a one-off project, because the tool landscape changes faster than any annual review cycle.</p>
+
+      <h2>What to measure afterwards</h2>
+      <p>Three numbers, checked monthly: the share of AI traffic going to sanctioned domains (should rise), the count of unclassified AI domains seen for the first time (should fall as your classification list matures), and the number of DLP alerts touching AI destinations (flat or falling). If sanctioned share is rising while alerts fall, the programme is working. If sanctioned share rises and alerts rise with it, you have successfully moved the risk into a channel you can now see — which is progress, even though it looks worse on a chart.</p>
+
+      <h2>Bottom line</h2>
+      <p>Shadow AI is not a discipline problem, it is a provisioning gap. People use the tool that works. Your job is to make the working tool the one you can see, then inspect the channel rather than the intent. Start with IdP grants and DNS logs this week, get the spend number next week, and buy the team plan for the top three tools before you block anything. Browse the full <a href="../tools.html?cat=Security%20%26%20Privacy">security and privacy category</a> for the controls discussed here, and if your concern is the application layer rather than the people layer, <a href="./securing-llm-apps.html">the LLM app hardening playbook</a> covers prompt injection and output handling.</p>
+    </div>
+  </div>
+</article>
+
+<section class="cta-band" id="subscribe">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Get the Singularity Brief</h2>
+      <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+    </div>
+    <div>
+      <form class="nl-form">
+        <input type="email" placeholder="you@company.com" required aria-label="Email address">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <div class="nl-note">No spam. Unsubscribe in one click.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Nov 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

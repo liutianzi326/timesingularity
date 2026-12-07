@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singularity Brief #1: The Week in AI Tools | TimeSingularity</title>
+<meta name="description" content="Issue #1 of the Singularity Brief: three tools worth your time, one workflow to copy, one thing the hype cycle got wrong, and what is on our radar.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/singularity-brief.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Singularity Brief #1: The Week in AI Tools">
+<meta property="og:description" content="Three tools worth your time, one workflow to copy, one correction — the weekly paid-in-attention-only brief.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/singularity-brief.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Singularity Brief #1: The Week in AI Tools",
+ "datePublished":"2026-09-30","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Singularity Brief #1: The Week in AI Tools</h1>
+      <div class="article-meta muted small">Brief · 30 Sep 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">Welcome to issue one. The rule for this brief is simple: nothing appears because it is trending, only because we used it and formed an opinion. Three tools worth your time, one workflow to copy, one thing the hype cycle got wrong, and a short radar list. No press releases, no reshuffled headlines.</p>
+
+      <h2>Three tools worth your time</h2>
+
+      <h3>1. Aider — the terminal pair programmer</h3>
+      <p><b>What it is.</b> A command-line coding assistant that edits files directly in your git repository. You talk to it in plain language, it proposes a diff, and because it commits through git you can review or revert every change. It is model-agnostic: point it at a hosted API or a local model.</p>
+      <p><b>Who it is for.</b> Developers who already live in the terminal and want to keep their own keys, their own repo, and their own review loop — the opposite of a walled-garden IDE.</p>
+      <p><b>The catch.</b> There is no GUI, and you pay the model vendor per token, so a sprawling refactor on a large repository can get expensive and noisy. It rewards discipline: small, scoped requests work far better than "fix the app." If you want the polished version, compare in <a href="./ai-coding-tools-compared.html">AI coding tools compared</a> and the <a href="../tools.html?cat=Code">coding category</a>.</p>
+
+      <h3>2. n8n — self-hosted automation with AI steps</h3>
+      <p><b>What it is.</b> A node-based workflow builder you can run on your own server. It connects APIs the way classic automation tools do, and adds model calls as first-class steps, so a workflow can classify, summarise, or route with an LLM inside the same graph.</p>
+      <p><b>Who it is for.</b> Small ops and indie teams who want automation without per-task billing and are willing to run a server.</p>
+      <p><b>The catch.</b> Self-hosting means you own uptime, backups and upgrades, and the hosted version meters executions like everyone else. The setup is covered in <a href="./automate-with-n8n.html">automate with n8n</a> and the <a href="../tools.html?cat=Automation">automation category</a>.</p>
+
+      <h3>3. Whisper — local transcription that is genuinely free</h3>
+      <p><b>What it is.</b> An open speech-to-text model family you can run on your own machine. Once it is installed, transcription costs nothing per minute and the audio never leaves your hardware.</p>
+      <p><b>Who it is for.</b> Anyone with private recordings: interviews, client calls, internal meetings. This is the strongest argument in our <a href="./ai-tool-free-tiers.html">free-tier audit</a>, where transcription is the one category that is production-grade at zero cost.</p>
+      <p><b>The catch.</b> It needs decent hardware for speed, and speaker labels (who said what) require extra work beyond the base model. For a two-person meeting it is overkill to add; for a research archive it pays for itself immediately.</p>
+
+      <h2>One workflow to copy</h2>
+      <p><b>The 20-example eval set — before you build anything.</b> Almost every team we talk to builds the AI feature first and thinks about quality later. Invert it: spend one afternoon collecting twenty real inputs your system will actually receive, and write down the correct output for each by hand. That is your eval set.</p>
+      <ol>
+        <li>Pick the task with the most user-visible failure (usually support replies or data extraction).</li>
+        <li>Collect 20 real examples. Not synthetic ones — real ones, including the ugly edge cases.</li>
+        <li>Write the ideal output for each. This is the part people skip, and it is the whole value.</li>
+        <li>Score your current prompt against all 20. Record the number.</li>
+        <li>Change one thing; re-score. Keep the change only if the number moves.</li>
+      </ol>
+      <p>Twenty examples is small enough to build in a day and large enough to catch the obvious regressions. It turns "the bot feels better" into "18 out of 20, up from 14." The rest of the build order lives in <a href="./ai-agent-stack-2026.html">the agent stack</a>.</p>
+
+      <h2>One thing the hype cycle got wrong</h2>
+      <p><b>"Agents will replace your SaaS stack."</b> This is the claim of the quarter, and it is wrong for a boring reason: the bottleneck is reliability, not capability. Models are perfectly capable of booking the meeting, filing the ticket, or updating the record. What they are not yet good at is doing it correctly 99.9% of the time across the messy real world — expired sessions, ambiguous inputs, an API that returns a shape nobody documented.</p>
+      <p>The consequence is practical. A demo agent that works 90% of the time is impressive. A production agent that works 90% of the time is a support queue. That is why the systems that ship keep a human checkpoint at the expensive step, and why the most valuable agent skill right now is not autonomy but recovery — detecting failure and stopping safely. Read the claim critically, and replace "will replace" with "will absorb the first draft of," which is closer to what is actually happening.</p>
+
+      <blockquote>Do not ask whether an agent can do the task. Ask how it behaves when it cannot, because that is the version you will operate.</blockquote>
+
+      <h2>On our radar</h2>
+      <ul>
+        <li><b>Browser agents.</b> Better at clicking, still fragile on anything behind a login wall. Watch, do not build your core flow on one yet.</li>
+        <li><b>Usage-based pricing creep.</b> The quiet re-pricing of every AI tool from seats to credits — we worked the numbers for a three-person team in <a href="./ai-tool-pricing-changes.html">the pricing reset brief</a>.</li>
+        <li><b>Programmatic directories.</b> Tool sites are the honest use case for scaled pages; the method is in <a href="./programmatic-seo-tools.html">programmatic SEO for tool directories</a>.</li>
+        <li><b>Local image models for commercial work.</b> Open weights plus a rented GPU now beat a hosted free tier on rights and volume. Browse the <a href="../tools.html?cat=Image">image category</a>.</li>
+      </ul>
+
+      <h2>What to do this week</h2>
+      <ol>
+        <li>Build one 20-example eval set for your most visible AI feature. One afternoon.</li>
+        <li>Try Aider on a single small bug in a throwaway branch — see how the diff-and-review loop feels.</li>
+        <li>If you have private audio, install a local transcription model and run one real file through it.</li>
+        <li>Check whether your automation tool bills per task; if it does, price a self-hosted alternative.</li>
+        <li>Find one claim you repeated this month and ask what it would take to be false. That reflex is the whole brief.</li>
+      </ol>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://aider.chat/" rel="noopener nofollow" target="_blank">Aider — official documentation</a></li>
+        <li><a href="https://docs.n8n.io/" rel="noopener nofollow" target="_blank">n8n — official documentation</a></li>
+        <li><a href="https://github.com/openai/whisper" rel="noopener nofollow" target="_blank">OpenAI — Whisper (open-source speech recognition)</a></li>
+        <li><a href="https://developers.google.com/search/docs" rel="noopener nofollow" target="_blank">Google Search Central — documentation</a></li>
+      </ul>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

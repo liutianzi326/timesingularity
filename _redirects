@@ -1,0 +1,21 @@
+# Cloudflare Pages redirects
+# https://developers.cloudflare.com/pages/configuration/redirects/
+
+# --- Lock down internal material. The real fix is to deploy without these
+# --- folders (see docs/deploy-checklist.md); this is the belt-and-braces layer.
+/docs/*     /404.html   404
+/tools/*    /404.html   404
+
+# --- Trailing-slash normalisation (Pages serves extensionless URLs)
+/tools/     /tools.html     301
+/blog/      /blog.html      301
+/about/     /about.html     301
+/privacy/   /privacy.html   301
+
+# --- Common typos / legacy paths
+/index.php  /               301
+/home       /               301
+/affiliates /blog/ai-tool-affiliate-programs.html  301
+
+# --- Consolidated duplicate posts (same intent, one canonical URL)
+/blog/ai-meeting-notetakers.html  /blog/ai-meeting-note-takers.html  301

@@ -1,0 +1,3 @@
+# ads.txt — 申请 Ezoic / Mediavine / AdSense 后，把平台给的发布商行粘到下面
+# 示例（申请通过后取消注释并替换 ID）：
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

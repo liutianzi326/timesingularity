@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Search APIs Compared: Tavily vs Exa vs Serper | TimeSingularity</title>
+<meta name="description" content="Three search APIs for AI agents, three different meters: per research credit, per endpoint request, and per prepaid Google SERP query. Prices verified against vendor pages on 06 Dec 2026.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-search-apis-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Search APIs Compared: Tavily vs Exa vs Serper">
+<meta property="og:description" content="Per credit, per request, per query: how three search APIs bill, what each index is built for, and which one fits an agent that needs facts, pages or raw Google results.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-search-apis-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI Search APIs Compared: Tavily vs Exa vs Serper",
+ "datePublished":"2026-12-06","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>AI Search APIs Compared: Tavily vs Exa vs Serper</h1>
+      <div class="article-meta muted small">Comparison · 06 Dec 2026 · 9 min read</div>
+
+      <p class="muted" style="font-size:18px">"Give your agent web search" now means buying one of three very different things: a research-tuned answer engine, a neural index with a menu of endpoints, or a pipe to Google's own results. They bill in unrelated units — a research credit, a per-1,000-request endpoint rate, or a prepaid SERP query — and they are optimized for different jobs. The prices below were read off each vendor's live pricing page on 06 Dec 2026. Pick the meter and the index that match what your agent actually needs.</p>
+
+      <h2>Three meters, up front</h2>
+      <p>Tavily sells research credits: one credit buys one search-and-extract call, and the paid-as-you-go rate is $0.008 per credit. Exa sells access to its own index by the endpoint, with Lite search from $4 per 1,000 requests and a separate per-run price for its asynchronous Agent. Serper sells prepaid Google Search queries, starting at $1.00 per 1,000 queries on the smallest bundle and falling to $0.30 per 1,000 at the largest. A workload of 10,000 lookups a month therefore lands at roughly $80 on Tavily pay-as-you-go, $40 on Exa Lite, and — if you commit to a larger bundle — as little as $3 on Serper. Those numbers are not a ranking; they are what happens when three vendors count three different things. The index, the response shape and the failure mode matter more than the headline rate.</p>
+
+      <h2>Tavily — research tuned, credit metered</h2>
+      <p>Tavily is built specifically for LLM agents rather than for humans clicking through results. Its pitch is that raw search results are a poor input to a model, so it returns answer-ready, token-efficient context: a concise answer, source URLs and cleaned page content designed to drop straight into a prompt. That orientation shows up in the plan names — Researcher, Project, Enterprise — and in features aimed at grounding rather than at raw SERP fidelity.</p>
+      <p>The free Researcher plan gives 1,000 API credits a month with no credit card and email support. Pay As You Go is $0.008 per credit with no commitment. Project is $30 a month for 4,000 credits and higher rate limits. Enterprise is custom, with custom call volumes, rate limits, SLAs and security and privacy terms. Tavily also advertises a startup program with 100,000 free API credits plus support, and free accounts for students. The practical read: the free tier is generous enough to prototype, and the credit meter makes cost scale linearly with agent research depth. If your agent runs deep, multi-step research and you want the fewest tokens per source, this is the shape of tool to start with — but budget credits, because a deep run consumes several per user question.</p>
+
+      <h2>Exa — your own index, priced per endpoint</h2>
+      <p>Exa is not a wrapper around another search engine; it maintains its own "Exa Data Index" spanning news, code and docs, companies and people, financial markets, research, legal and public records, sports, weather, places and cybersecurity. That makes it the odd one out here: it is the only option whose value is partly the corpus, not just the query. It is also the most granularly metered, with a separate price for almost every endpoint.</p>
+      <p>The Starter plan is free: $10 of credits a month plus a $10 bonus, no payment method, 10 search QPS, up to 100 results per search and 50 agent concurrency — roughly 2,500 Lite searches. Developer is pay-as-you-go with no commitment: Lite Search at $4 per 1,000 requests, Auto Search at $7, Deep Search at $12, Contents at $1 per 1,000 pages, Monitors at $2 per 1,000 and Answer at $5 per 1,000, with $1 per 1,000 for AI page summaries on the endpoints that support them. Growth is $1,000 a month billed annually as prepaid credits, adding 50 QPS, zero data retention, a DPA and priority support. Enterprise adds custom QPS, HIPAA with a BAA, SSO and EU data residency.</p>
+      <p>Exa's asynchronous Agent is metered separately by effort: $0.012 per minimal request, $0.025 low, $0.10 medium, $0.50 high and $1.00 x-high, with compute billed at $0.10 per Agent Compute Unit and search tool calls at $0.005 each. Websets, its list-building product, is usage-based at $0.10 per ACU plus $5 per 1,000 searches. That complexity is the point: if you need structured enrichment, deep research runs or domain-specific corpora, Exa replaces several tools at once. If you only need plain web search, a simple $4-per-1,000 Lite call is the cheapest line to run — but you are paying for a different index, not for Google.</p>
+
+      <h2>Serper — raw Google results, prepaid by the query</h2>
+      <p>Serper is the simplest proposition of the three: it exposes Google Search results — organic, images, news, maps, places, shopping, scholar, patents and autocomplete — as clean JSON, and bills prepaid credit bundles by the query. There is no agent, no answer synthesis and no proprietary index. You are buying Google's results without building a scraper or paying per-query on demand.</p>
+      <p>The entry point is 2,500 free queries. Paid bundles are one-time credit packs: 50,000 queries at $1.00 per 1,000, 500,000 at $0.75, 2.5 million at $0.50 and 12.5 million at $0.30, with rate limits rising from 50 to 300 queries per second as the bundle grows. Successful queries deduct credits; a failed request does not, and when the balance hits zero the API stops accepting queries. The company says queries return in one to two seconds, occasionally longer when it retries against Google.</p>
+      <p>That makes Serper the cheapest of the three at volume and the most predictable: one query is one query, and the unit price falls as you prepay more. The tradeoff is that you get results, not answers. Your agent still has to fetch pages, strip boilerplate and synthesize — Tavily and Exa do some of that work for you. Choose Serper when your pipeline already owns retrieval and rendering and you just want a reliable, cheap Google results feed.</p>
+
+      <h2>How to choose</h2>
+      <p>Reduce it to three questions. Do you need a model-ready answer and cleaned context, with minimal plumbing? Tavily, on credits. Do you need a distinctive index, structured enrichment or asynchronous deep research, and are willing to learn an endpoint menu? Exa, on per-request and per-run rates. Do you already own retrieval and just want cheap, high-volume Google SERP JSON? Serper, on prepaid queries.</p>
+      <p>Then price your real workload, not the marketing rate. Tavily's meter punishes deep multi-step runs; Exa's per-endpoint menu rewards matching the cheapest endpoint to the job and punishes casual use of Deep or high-effort Agent; Serper's prepaid bundles reward commitment and leave you to pay for page fetching and synthesis yourself. A search API is invisible until it is the largest line on your bill — so log requests per user action before you pick a bundle, and re-check each vendor's live pricing page before you commit. This category reprices often, and the free-tier numbers above are the ones published today, not guarantees.</p>
+
+      <h2>The bottom line</h2>
+      <p>These three APIs are not a leaderboard. One sells research context, one sells a proprietary index with a deep menu, one sells raw Google results by the query. Match the index to the job, match the meter to your call pattern, and run the same twenty real queries through your shortlist before you prepay. The right search API is the one whose bill you can predict and whose sources your agent can actually use.</p>
+    </div>
+  </div>
+</article>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./build-rag-chatbot.html">RAG playbook</a></li>
+        <li><a href="./getting-cited-by-ai-search.html">GEO playbook</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Dec 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

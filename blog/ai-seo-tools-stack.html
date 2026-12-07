@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI SEO Stack: Keyword to Draft in One Pipeline | TimeSingularity</title>
+<meta name="description" content="The five-stage AI SEO stack that turns a keyword list into publish-ready drafts, with the specific tools, the wiring, and a real cost-per-page example.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-seo-tools-stack.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The AI SEO Stack: Keyword to Draft in One Pipeline">
+<meta property="og:description" content="The five-stage AI SEO stack that turns a keyword list into publish-ready drafts, with the specific tools, the wiring, and a real cost-per-page example.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-seo-tools-stack.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"The AI SEO Stack: Keyword to Draft in One Pipeline",
+ "datePublished":"2026-10-01","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>The AI SEO Stack: Keyword to Draft in One Pipeline</h1>
+      <div class="article-meta">
+        <span>Playbook</span><span>2026-10-01</span><span>12 min read</span>
+      </div>
+
+      <p class="muted" style="font-size:18px;font-style:italic">A keyword list is not a content plan. The gap between "we have 400 keywords" and "we have 400 published pages" is a pipeline, and this is how to wire one that produces drafts a human editor can actually approve.</p>
+
+      <h2>The pipeline has five stages</h2>
+      <p>Every AI-assisted SEO workflow, no matter how it is marketed, reduces to the same five stages. The tools change; the stages do not.</p>
+      <ol>
+        <li><strong>Keyword intake</strong> — collect, deduplicate, and score demand.</li>
+        <li><strong>SERP research and brief</strong> — understand what already ranks and write the brief.</li>
+        <li><strong>Draft</strong> — generate a structured first pass against the brief.</li>
+        <li><strong>Edit gate</strong> — human review for accuracy, originality, and voice.</li>
+        <li><strong>Publish and measure</strong> — ship, index, and track performance.</li>
+      </ol>
+      <p>Most teams automate stages one, two, and three, then wonder why output rises while rankings fall. The value is in stages four and five, and those are the two that a model cannot own. If you only take one thing from this article: <strong>automate the middle, never the gate</strong>.</p>
+
+      <h2>Stage 1 — Keyword intake</h2>
+      <p>Start with sources that reflect real demand rather than a keyword tool's imagination. Google Search Console for queries you already appear for, a keyword platform such as Ahrefs or Semrush for volume and difficulty, and your own support inbox for the questions customers actually ask. Pull them into a single sheet with columns for query, intent, difficulty, current position, and the page that should own it.</p>
+      <h3>The scoring rule that saves the most time</h3>
+      <p>Score every keyword on a simple <code>1-5</code> scale for business value and a <code>1-5</code> for attainability given your domain strength. Multiply the two. Anything scoring under 8 goes to a "later" list and does not get briefed this quarter. For a new site, that filter alone stops you writing fifty pages you cannot rank.</p>
+
+      <h2>Stage 2 — SERP research and the brief</h2>
+      <p>Fetch the current top results for each keyword and extract what they have in common: the questions they answer, the sections they use, the data they cite, and the gaps they leave. This is the one stage where AI genuinely saves hours, because the work is summarising, not deciding.</p>
+      <ul>
+        <li>Pull the top ten results and note the word count range and the dominant headings.</li>
+        <li>Identify the <strong>missing angle</strong>: the question nobody answers well.</li>
+        <li>Produce the brief as structured output: the eight fields, ready for a human to approve or kill.</li>
+      </ul>
+      <p>This is the stage most teams under-invest in. A brief that names the unique angle turns the draft stage into assembly instead of guesswork, which is exactly the discipline described in our <a href="./seo-content-machine.html">30-pages-a-week workflow</a>. If you want the pattern applied to tens of thousands of pages at once, see the limits and risks in our piece on <a href="./programmatic-seo-tools.html">programmatic SEO tools</a>.</p>
+
+      <h2>Stage 3 — Draft</h2>
+      <p>Generate against the brief, section by section. Do not ask a single prompt for a 1,500-word article and hope. Feed the model the target query, the audience, the required proof points, and the H2 skeleton, and generate one section at a time. Section-by-section generation gives you three advantages: you can retry a bad section without regenerating the page, the tone stays consistent, and the model cannot quietly drop a required proof point.</p>
+      <h3>Model choice matters less than you think</h3>
+      <p>A strong general model handles drafting well. The cheaper models are fine for extraction, classification, and formatting — the mechanical work in stages two and five. Routing by task, rather than reaching for the most expensive model everywhere, is where most of the cost saving comes from. In our experience a two-model setup cuts the drafting bill substantially with no measurable drop in editor approval rate.</p>
+
+      <blockquote>Rule of thumb: if a model can produce the draft without the brief, the brief is not doing any work. The test of a good brief is that a competent writer who knows nothing about the topic could produce a publishable page from it alone.</blockquote>
+
+      <h2>Stage 4 — The edit gate</h2>
+      <p>This is the stage that protects the domain, and it must be human. The editor's job is not to rewrite every sentence; it is to verify, add, and reject. A useful gate checks four things every time.</p>
+      <ol>
+        <li><strong>Accuracy.</strong> Every number and named tool must be correct. Models state plausible falsehoods with confidence.</li>
+        <li><strong>Originality.</strong> The page must contain at least one thing the top results do not, ideally something from your own testing.</li>
+        <li><strong>Voice.</strong> The page should sound like your site, not like a model. Read the first paragraph aloud.</li>
+        <li><strong>Promises.</strong> The title and introduction must match what the page actually delivers.</li>
+      </ol>
+      <p>Track the approval rate — the fraction of drafts that pass the gate without major rework. If it drops below about 70%, the brief template is the problem, not the model. Fix the input.</p>
+
+      <h2>Stage 5 — Publish and measure</h2>
+      <p>Publishing is not the end of the pipeline, it is the feedback loop. Push the page live, submit it for indexing, and track it in Search Console from day one. Add each new page to a monitoring sheet that records its target query, publish date, and impressions after 14, 30, and 90 days. Pages that gain impressions but not clicks need a title fix; pages with no impressions at all need internal links or a re-check of indexation.</p>
+      <p>This loop separates a content machine from a content dump. For the plumbing, an automation layer like n8n, Make, or Zapier can move items between the sheet, the drafting step, and the CMS so no human copies data around — the same patterns we cover in <a href="./automate-with-n8n.html">automating workflows with n8n</a>.</p>
+
+      <h2>Wiring it together</h2>
+      <p>A workable, low-cost stack looks like this. Nothing here is exotic, and every piece can be replaced.</p>
+      <ul>
+        <li><strong>Sheet of record:</strong> Airtable or a Google Sheet holding keywords, status, and performance. One row per page, from idea to retire.</li>
+        <li><strong>Orchestration:</strong> n8n or Make, moving rows through intake, brief, draft, and review states. See the <a href="../tools.html?cat=Automation">automation category</a>.</li>
+        <li><strong>Research and drafting:</strong> a fetching and summarising step plus a strong language model, called per section.</li>
+        <li><strong>Edition and review:</strong> plain document review for the human gate, with comments retained as the audit trail.</li>
+        <li><strong>Publishing:</strong> your CMS, plus a script or a <a href="../tools.html?cat=Code">coding-tool</a> helper for repetitive markup such as schema and internal links.</li>
+      </ul>
+
+      <h2>Cost per page, worked example</h2>
+      <p>Numbers here are illustrative, because prices and model rates change. A 1,200-word draft assembled from six section calls plus a research summary and a formatting pass is roughly eight model calls, which stays well under a dollar of compute on a mid-tier model. The real cost is the editor's time: budget <strong>20 to 30 minutes of human review per page</strong>, which is roughly ten to fifteen pages a day for one reviewer. Plan your volume around the gate, not the model.</p>
+
+      <h2>What to do this week</h2>
+      <ol>
+        <li>Build the sheet of record with the ten columns above and import your existing keyword list.</li>
+        <li>Write the brief template, then generate briefs for ten keywords only.</li>
+        <li>Draft those ten section by section, not in one prompt.</li>
+        <li>Run all ten through the four-point edit gate and record the approval rate.</li>
+        <li>Publish, submit for indexing, and schedule the 14, 30, and 90-day checks. Then decide whether to scale.</li>
+      </ol>
+      <p>Do not build the automated version until the manual version produces pages you would publish under your own name. The pipeline only multiplies whatever quality you already have.</p>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" rel="noopener nofollow" target="_blank">Google Search Central: Creating helpful, reliable, people-first content</a></li>
+        <li><a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener nofollow" target="_blank">Google Search spam policies, including scaled content abuse</a></li>
+        <li><a href="https://developers.google.com/search/docs/appearance/structured-data/article" rel="noopener nofollow" target="_blank">Google Search Central: Article structured data</a></li>
+        <li><a href="https://web.dev/articles/vitals" rel="noopener nofollow" target="_blank">web.dev: Core Web Vitals and page experience</a></li>
+      </ul>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

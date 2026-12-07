@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redirecting… | TimeSingularity</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://www.timesingularity.com/blog.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="tools.html">Tools</a>
+      <a href="blog.html">Playbooks</a>
+    </nav>
+  </div>
+</header>
+
+<section style="padding:60px 0">
+  <div class="wrap">
+    <div class="prose">
+      <h1>Taking you to the article…</h1>
+      <p class="muted">Articles now live at stable URLs under <code>/blog/</code>. If nothing happens in a second, pick the piece you wanted:</p>
+      <ul id="fallback-list"></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span><a href="blog.html">All playbooks</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js"></script>
+<script>
+(function () {
+  var posts = window.TS_POSTS || [];
+  var slug = new URLSearchParams(location.search).get("slug");
+  var list = document.getElementById("fallback-list");
+  if (list) {
+    list.innerHTML = posts.map(function (p) {
+      return '<li><a href="blog/' + p.slug + '.html">' + p.title + "</a></li>";
+    }).join("");
+  }
+  var target = posts.filter(function (p) { return p.slug === slug; })[0];
+  if (target) location.replace("blog/" + target.slug + ".html");
+})();
+</script>
+</body>
+</html>

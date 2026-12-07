@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>An AI Video Workflow That Produces 100 Clips a Day | TimeSingularity</title>
+<meta name="description" content="A five-stage AI video pipeline - script, TTS, render, captions, distribution - with a per-clip cost breakdown and the automated quality gate that catches bad renders before they publish.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-video-workflow.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An AI Video Workflow That Produces 100 Clips a Day">
+<meta property="og:description" content="Script, TTS, render, captions, distribution - plus the cost per clip and the quality gate that keeps bad renders offline.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-video-workflow.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"An AI Video Workflow That Produces 100 Clips a Day",
+ "datePublished":"2026-10-02","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>An AI Video Workflow That Produces 100 Clips a Day</h1>
+      <div class="article-meta">Playbook · 2026-10-02</div>
+
+      <p class="muted" style="font-size:18px;font-style:italic">One hundred clips a day is not a creative goal, it is a throughput problem: five stages in a line, a fixed cost per stage, and one gate that stops a bad render before it ever reaches an audience. Here is the whole pipeline, priced.</p>
+
+      <h2>The pipeline: five stages, one gate</h2>
+      <p>Every clip moves left to right through the same five stages, and nothing reaches a platform until it has passed the gate. Treat each stage as a batch job with its own input and output folder, not as one script that does everything.</p>
+      <ol>
+        <li><b>Script</b> - generate a hook, a body, and a call to action as structured JSON.</li>
+        <li><b>Voice</b> - turn the script into audio with a single, fixed voice.</li>
+        <li><b>Render</b> - assemble visuals: either a talking-head avatar or asset-driven stills and b-roll.</li>
+        <li><b>Captions</b> - transcribe the audio for word-level timings and burn them in.</li>
+        <li><b>Distribution</b> - resize per platform, queue, and schedule.</li>
+      </ol>
+      <p>The gate sits between stage four and stage five. It is the only reason a hundred clips a day is a business rather than a pile of embarrassment.</p>
+
+      <h2>Stage by stage</h2>
+      <h3>Stage 1 - script generation</h3>
+      <p>Generate scripts in batches of fifty to a hundred, one model call per batch where the provider allows, or one call per batch of ten if not. Ask for strict JSON so the next stage consumes fields, not paragraphs. Keep one idea per clip and size the script to the format: for a thirty-second vertical clip, aim for roughly eighty to one hundred twenty spoken words, because captions and pauses eat the rest. Standardise the shape so nothing downstream has to guess:</p>
+      <pre><code>{"hook": "&lt;max 12 words&gt;",
+ "body": "&lt;80-100 words&gt;",
+ "cta": "&lt;max 10 words&gt;",
+ "assets_hint": ["city-street-night", "laptop-closeup"]}</code></pre>
+      <p>Reject any batch where a clip's body exceeds the word budget before you pay for voice. A script that is too long is the most common cause of a clip that drags, and it is free to catch here.</p>
+
+      <h3>Stage 2 - text to speech</h3>
+      <p>Pick one voice and use its stable identifier for every clip, because consistency is what makes a channel feel like a channel. Most providers bill by characters, so a one-hundred-twenty-word script typically lands in the low tens of cents on a premium voice and well under that on a standard one. Generate a lossless intermediate - WAV, not a compressed format - and normalise loudness once, so you never fight inconsistent levels later:</p>
+      <pre><code>ffmpeg -i raw.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 voice.wav</code></pre>
+      <p>Insert short silences at paragraph breaks with the provider's SSML support or by concatenating with a half-second of silence. It costs nothing and it is the difference between "robotic" and "deliberate". For the wider cost picture of the assets you generate, see <a href="./ai-image-gen-pricing.html">how image generation is priced</a>.</p>
+
+      <h3>Stage 3 - rendering: avatar or asset-driven</h3>
+      <p>There are two routes, and they have very different economics. A talking-head avatar looks impressive and costs the most, because lip-sync is billed per minute of output and it is slow to generate. An asset-driven clip - a Ken Burns pan over a handful of stills, or licensed b-roll with a slow zoom - costs a fraction of that and scales to a hundred a day on ordinary compute. For volume, default to asset-driven and reserve the avatar for the small number of clips where a face genuinely helps.</p>
+
+      <h3>Stage 4 - captions</h3>
+      <p>Captions are not optional on vertical video; a large share of viewers watch with sound off. Transcribe the voice track with word-level timestamps, then convert them to an ASS subtitle file and burn it in. Whisper-class speech recognition typically costs well under a cent per minute, which is cheap enough to run on every clip. The burn step is one filter:</p>
+      <pre><code>ffmpeg -i clip.mp4 -vf "subtitles=captions.ass:force_style='FontName=Inter,FontSize=22'" \
+  -c:a copy captioned.mp4</code></pre>
+      <p>Style the captions once, in a template, then reuse it. Two or three words on screen at a time reads far better than a full sentence, and it makes the automated caption-coverage check in the gate trivial to run.</p>
+
+      <h3>Stage 5 - distribution</h3>
+      <p>Resize per platform (vertical for short-form, square for some feeds, horizontal for a full post), then push into a queue rather than posting live, so a bad batch can be pulled before it goes out.</p>
+
+      <blockquote>Rule of thumb: batch by stage, not by clip. Render a hundred clips in one overnight pass and you amortise model load, GPU spin-up, and your own attention. A per-clip workflow spends more time starting up than generating.</blockquote>
+
+      <h2>The quality gate</h2>
+      <p>The gate is a script that runs on every rendered file and fails the clip if any check fails. Keep the checks deterministic, because a deterministic gate is one you can trust at 3am:</p>
+      <ul>
+        <li><b>Duration</b> within the target window, say 20 to 45 seconds.</li>
+        <li><b>Loudness</b> within a narrow band around -16 LUFS, measured, not assumed.</li>
+        <li><b>No black or frozen frames</b> - sample frames and reject if a large share are near-identical.</li>
+        <li><b>Caption coverage</b> above a threshold, so a clip with no burned captions never ships.</li>
+        <li><b>Text checks</b> - no placeholder strings, no missing name, no banned terms.</li>
+      </ul>
+      <p>Then spot-check five clips per batch by hand. Automation catches the mechanical failures; your eye catches the ones that are technically fine and still wrong.</p>
+
+      <h2>Cost per clip, component by component</h2>
+      <p>The numbers below are typical ranges for a thirty-second asset-driven clip; your provider rates and your script length will move them. What matters is the shape: the render is the expensive part, and the model calls are noise by comparison.</p>
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Unit</th><th>Typical per clip</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Script (LLM)</td><td>Per clip, a few hundred tokens</td><td>Well under $0.01</td></tr>
+          <tr><td>Text to speech</td><td>Per ~120 words, by character count</td><td>~$0.03-0.15</td></tr>
+          <tr><td>Visuals</td><td>Stills or licensed b-roll, a few per clip</td><td>~$0.02-0.10</td></tr>
+          <tr><td>Captions (ASR)</td><td>Per minute of audio</td><td>Under $0.01</td></tr>
+          <tr><td>Render (FFmpeg on cloud CPU)</td><td>Compute minutes per clip</td><td>~$0.01-0.05</td></tr>
+          <tr><td>Talking-head avatar (alternative)</td><td>Per minute of lip-synced output</td><td>~$0.30-1.50</td></tr>
+        </tbody>
+      </table>
+      <p>So an asset-driven clip typically lands somewhere around ten to forty cents, while a lip-synced avatar clip can easily run a dollar or more. At a hundred clips a day the difference between those two default choices is the difference between a hobby and a margin.</p>
+
+      <h2>What to do this week</h2>
+      <ol>
+        <li>Build the script stage only, and generate thirty scripts to a JSON file. Read them. Fix the prompt before you spend on voice.</li>
+        <li>Add voice and captions for those thirty clips. Do not render visuals yet - confirm the audio and captions are right first.</li>
+        <li>Add the render stage with assets, then write the gate script and run it on the batch. Fix every clip it rejects by hand so you learn what it is catching.</li>
+        <li>Wire distribution to a queue, not to a live post, and keep it manual for the first week.</li>
+        <li>Only then raise the batch size toward a hundred, and let the gate and your five-clip spot check be the last line before publishing.</li>
+      </ol>
+
+      <p>If you would rather assemble this from hosted pieces, the <a href="../tools.html?cat=Video">video tools in the directory</a> and the <a href="../tools.html?cat=Image">image tools</a> cover most of stages one through four as services. The same batch-then-gate discipline is what keeps a content pipeline honest, whether the output is video or text - see <a href="./seo-content-machine.html">the SEO content machine</a> for the text version of the same idea.</p>
+
+      <h2>Sources and further reading</h2>
+      <ul>
+        <li><a href="https://ffmpeg.org/documentation.html" rel="noopener nofollow" target="_blank">FFmpeg documentation</a> - loudnorm, the subtitles filter, and frame sampling.</li>
+        <li><a href="https://github.com/openai/whisper" rel="noopener nofollow" target="_blank">OpenAI Whisper</a> - word-level transcription for the caption stage.</li>
+        <li><a href="https://elevenlabs.io/docs" rel="noopener nofollow" target="_blank">ElevenLabs documentation</a> - voice IDs, SSML, and character-based pricing.</li>
+        <li><a href="https://platform.openai.com/docs/guides/text-to-speech" rel="noopener nofollow" target="_blank">OpenAI text-to-speech guide</a> - the API used for the voice stage.</li>
+      </ul>
+
+      <p class="muted small">Playbooks are updated as the tooling changes. Found something wrong? <a href="mailto:hello@timesingularity.com">Tell us</a>.</p>
+    </div>
+
+    <div class="adslot" style="max-width:760px;margin:26px auto 0">Ad slot · in-article</div>
+  </div>
+</article>
+
+<section id="subscribe" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="newsletter">
+      <div>
+        <h2>Get the Singularity Brief</h2>
+        <p>One email a week: 3 tools, 1 workflow, 1 correction.</p>
+      </div>
+      <div>
+        <form class="nl-form">
+          <input type="email" placeholder="you@company.com" required aria-label="Email address">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <div class="nl-note">No spam. Unsubscribe in one click.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Video">AI Video</a></li>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./affiliate-math.html">Monetization</a></li>
+        <li><a href="./seo-content-machine.html">SEO</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Oct 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
