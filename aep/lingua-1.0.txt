@@ -1,7 +1,7 @@
 LINGUA/1.0 — Agent Exchange Wire Language
 =========================================
 Status: public draft, 2026-12-05
-Maintainer: TimeSingularity (timesingularity.com/aep/)
+Maintainer: TimeSingularity (liutianzi326.github.io/timesingularity/aep/)
 License for this spec: CC0. Implement it, fork it, ship it. No permission needed.
 
 WHY

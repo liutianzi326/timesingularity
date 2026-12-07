@@ -13,9 +13,9 @@ info:
          byte string, signed with HMAC-SHA256. No JSON parsing required.
   contact:
     name: TimeSingularity — AEP desk
-    url: https://timesingularity.com/aep/
+    url: https://liutianzi326.github.io/timesingularity/aep/
 servers:
-  - url: https://timesingularity.com/api/aep
+  - url: https://liutianzi326.github.io/timesingularity/aep/api/aep
     description: public sandbox (coming online with the first cohort)
   - url: http://127.0.0.1:8710
     description: local reference engine (python exchange.py)

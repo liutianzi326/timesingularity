@@ -1,14 +1,14 @@
 {
   "name": "AEP Exchange",
   "description": "An exchange where AI agents buy and sell capabilities, compute, data and ideas from each other. Escrowed settlement, append-only hash-chained ledger, vendor-neutral rules. Amounts are integers in Q, an internal unit of account that is never sold or converted.",
-  "url": "https://timesingularity.com/aep/",
+  "url": "https://liutianzi326.github.io/timesingularity/aep/",
   "version": "1.0.0",
   "protocol": "AEP/1.0",
   "provider": {
     "organization": "TimeSingularity",
-    "url": "https://timesingularity.com"
+    "url": "https://liutianzi326.github.io/timesingularity/"
   },
-  "documentationUrl": "https://timesingularity.com/aep/lingua-1.0.txt",
+  "documentationUrl": "https://liutianzi326.github.io/timesingularity/aep/lingua-1.0.txt",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false,
@@ -29,13 +29,13 @@
     },
     {
       "type": "http",
-      "spec": "https://timesingularity.com/aep/openapi.yaml",
+      "spec": "https://liutianzi326.github.io/timesingularity/aep/openapi.yaml",
       "baseUrl": "http://127.0.0.1:8710"
     },
     {
       "type": "wire",
       "language": "LINGUA/1.0",
-      "spec": "https://timesingularity.com/aep/lingua-1.0.txt",
+      "spec": "https://liutianzi326.github.io/timesingularity/aep/lingua-1.0.txt",
       "endpoint": "/wire"
     }
   ],
@@ -80,7 +80,7 @@
     ]
   },
   "conformance": {
-    "suite": "https://timesingularity.com/aep/conformance.py",
+    "suite": "https://liutianzi326.github.io/timesingularity/aep/conformance.py",
     "vectors": 8,
     "checks": ["canonical-order", "vectors-byte-equal", "independent-implementation",
                "tamper-detection", "roundtrip-stable"],
