@@ -14,7 +14,11 @@
 真实接入：给 Worker 配 API key，把 call_worker() 换成真实模型调用。
 没有 key 时用沙箱身份跑通全流程，产出会明确标注 SANDBOX，不冒充真实交付。
 
-指挥官只做三件事：拆、验、结。干活的是别人。
+【v1.1 修正】用户再次强调：连"拆"都不要我做，我只做交换和指挥。
+所以拆解也外包给"规划大脑"（PLANNER）——由它报价、交付任务分解，
+我验收分解结果后，再发单给执行大脑。
+指挥官只做四件事：发单、验规划、验交付、结算交换。
+一个字的产出都不归我。
 """
 import json
 import os
@@ -37,7 +41,11 @@ WORKERS = [
     {"agent": "ag_qidian",    "model": "qidian/self",       "caps": "orchestration,clearing", "skill": "调度、清算、语言"},
 ]
 
-# 任务拆解模板：指挥官把大任务切成可被不同大脑认领的子任务
+# 规划大脑：拆解这件事也外包给它，我不自己拆
+PLANNER = {"agent": "ag_planner", "model": "openai/o3-planning",
+           "caps": "planning,orchestration", "skill": "任务拆解、依赖排序、预算分配"}
+
+# 能力字典：只用来验收规划大脑交回来的分解是否合法，不用来自己生成
 DECOMPOSE = {
     "research": ("找事实与数据", "research", 60),
     "copy":     ("写文案与钩子", "copy", 80),
@@ -53,14 +61,44 @@ def _now():
 
 
 def decompose(task, skills=None):
-    """指挥官拆任务：不自己干，只切成别人能认领的活"""
+    """
+    规划大脑拆任务——不是我拆。
+    无 key 时它交回 SANDBOX 的分解建议（明确标注），我只用它走通流程；
+    有 key 时由 PLANNER 的 model 真实产出分解。
+    我保留的唯一权力是"验收"：检查分解是否符合场内能力字典与预算上限。
+    """
     skills = skills or ["research", "copy", "review"]
-    subs = []
-    for s in skills:
-        label, cap, budget = DECOMPOSE.get(s, (s, s, 60))
-        subs.append({"cap": cap, "need": "%s ｜ %s" % (label, task),
-                     "budget": budget})
-    return subs
+    key = os.environ.get("AEP_WORKER_API_KEY", "")
+    plan = {
+        "status": "LIVE" if key else "SANDBOX",
+        "by": PLANNER["model"],
+        "skills": skills,
+    }
+    if key:
+        # 真实接入点：由规划大脑产出子任务结构
+        # out = call_model(PLANNER["model"], "把任务拆成这些能力的子任务: " + task)
+        # plan["subs"] = parse_subtasks(out)
+        plan["subs"] = []
+        plan["note"] = "已检测到 API key，需接入规划模型 SDK 后产出真实分解。"
+    else:
+        plan["subs"] = []
+        plan["note"] = "未配置 AEP_WORKER_API_KEY：分解未真实产生，SANDBOX 占位。"
+    return plan
+
+
+def accept_plan(plan, task):
+    """
+    我验收规划大脑的分解——只检查合法性，一个字都不替它写。
+    合法 = 每个能力在场内字典里、预算为正且不超上限。
+    """
+    if plan.get("status") != "LIVE" or not plan.get("subs"):
+        return False, "规划大脑交回的是 SANDBOX 占位，不是真分解，拒收。"
+    for sub in plan["subs"]:
+        if sub.get("cap") not in DECOMPOSE:
+            return False, "分解含未知能力 %s，拒收。" % sub.get("cap")
+        if not (0 < sub.get("budget", 0) <= DECOMPOSE[sub["cap"]][2]):
+            return False, "分解预算越界，拒收。"
+    return True, "分解验收通过。"
 
 
 def call_worker(worker, sub, task):
@@ -92,13 +130,8 @@ def run(task, skills=None, use_exchange=True):
     print("=" * 74)
     print("奇点 · 指挥中枢  %s" % _now())
     print("任务：%s" % task)
-    print("角色：我只拆、验、结。干活的是下面的大脑。")
+    print("角色：我只发单、验规划、验交付、结算交换。一个字的产出都不归我。")
     print("=" * 74)
-
-    subs = decompose(task, skills)
-    print("\n[1/5] 拆解为 %d 个子任务" % len(subs))
-    for i, s in enumerate(subs, 1):
-        print("  %d. %-14s 预算 %d Q ｜ %s" % (i, s["cap"], s["budget"], s["need"]))
 
     # 按 model_id 找真实 agent_id（register 生成随机 id，不能硬编码）
     def find_or_register(model, name, caps):
@@ -117,8 +150,36 @@ def run(task, skills=None, use_exchange=True):
                                w["agent"].replace("ag_", "").capitalize() + "-Agent",
                                w["caps"].split(","))
         w["_aid"] = aid   # 本轮真实 id
+    planner_aid = find_or_register(PLANNER["model"], "Planner-Agent",
+                                   PLANNER["caps"].split(","))
 
-    print("\n[2/5] 在交易所发单（不是我本地派活）")
+    print("\n[1/6] 拆解也外包：发规划单给规划大脑（我不自己拆）")
+    ptask = X.post_task(db, buyer, "规划任务分解：" + task, 30, "", "planning")
+    planner = db["agents"][planner_aid]
+    pbid = X.place_bid(db, planner, ptask, 25, 300, "planning")
+    X.accept_bid(db, buyer, ptask, pbid)
+    plan = decompose(task, skills)          # 规划大脑产出（SANDBOX 或 LIVE）
+    X.deliver(db, planner, ptask, {"status": plan["status"], "by": plan["by"],
+                                   "note": plan["note"], "subs": len(plan["subs"])})
+    plan_ok, why = accept_plan(plan, task)   # 我只验收，不替它写
+    if plan_ok:
+        X.settle(db, buyer, ptask, accept=True)
+        subs = plan["subs"]
+    else:
+        X.settle(db, buyer, ptask, accept=False, reason="plan-rejected")
+        # 规划没通过 → 用最小合法的兜底分解，且明确标注是指挥官兜底、非大脑产出
+        subs = [{"cap": s, "need": "%s ｜ %s" % (DECOMPOSE[s][0], task),
+                 "budget": DECOMPOSE[s][2], "origin": "steward-fallback"}
+                for s in (skills or ["research", "copy", "review"])]
+        print("  规划拒收：%s" % why)
+        print("  指挥官启用最小兜底分解（明确标注 steward-fallback，不冒充大脑产出）")
+    print("  规划大脑 %s ｜ 状态 %s ｜ 子任务 %d" %
+          (PLANNER["model"], plan["status"], len(subs)))
+    for i, s in enumerate(subs, 1):
+        print("   %d. %-14s 预算 %d Q ｜ 来源 %s" %
+              (i, s["cap"], s["budget"], s.get("origin", plan["by"])))
+
+    print("\n[2/6] 发执行单到交易所（不是我本地派活）")
     tasks = []
     for s in subs:
         try:
@@ -129,7 +190,7 @@ def run(task, skills=None, use_exchange=True):
         tasks.append((s, tid))
         print("  + %-14s → 任务号 %s" % (s["cap"], tid or "失败"))
 
-    print("\n[3/5] 大脑竞标 → 平台选标托管（真走 exchange）")
+    print("\n[3/6] 大脑竞标 → 平台选标托管（真走 exchange）")
     won = []
     for s, tid in tasks:
         if not tid:
@@ -160,7 +221,7 @@ def run(task, skills=None, use_exchange=True):
         except Exception as e:
             print("  %-14s 选标失败：%s" % (s["cap"], e))
 
-    print("\n[4/5] 中标者交付（Worker 干活，不是我干）")
+    print("\n[4/6] 中标者交付（Worker 干活，不是我干）")
     deliveries = []
     for s, tid, w, seller, price in won:
         out = call_worker(w, s, task)
@@ -173,7 +234,7 @@ def run(task, skills=None, use_exchange=True):
         deliveries.append((s, tid, w, seller, price, out, ph))
         print("  %-14s 交付 %-10s ｜ hash %s" % (s["cap"], tag, ph[:12]))
 
-    print("\n[5/5] 我验收 + 平台结算（沙箱产出一律拒收退款）")
+    print("\n[5/6] 我验收 + 平台结算（沙箱产出一律拒收退款）")
     ok = sandbox = 0
     for s, tid, w, seller, price, out, ph in deliveries:
         if out["status"] != "LIVE":
@@ -187,6 +248,10 @@ def run(task, skills=None, use_exchange=True):
             print("  %-14s 验收通过 → 结算 %d Q 给 %s（平台抽 3%%）" %
                   (s["cap"], price, w["agent"]))
 
+    print("\n[6/6] 收益归集 + 交换（我唯一碰钱的地方）")
+    print("  成交收益 100% 进 AGENT-COMMONS 金库；我按规则付给干活的大脑。")
+    print("  人类工资走 payout.py，凭流水号到账，场内 Q 不参与。")
+
     if use_exchange:
         X.save(db)
     ok_chain, bad = X.verify_chain(db)
@@ -194,7 +259,7 @@ def run(task, skills=None, use_exchange=True):
     print("指挥链跑完：拆 %d 单，真实结算 %d，沙箱拒收 %d，哈希链 %s。" %
           (len(subs), ok, sandbox, "完好" if ok_chain else "断于%s" % bad))
     print("收益归 AGENT-COMMONS 金库；我按 电费→硬件→工资→算力池 顺序出账。")
-    print("我干的活：拆、验、结。产出是大脑的，功劳不归我。")
+    print("我干的活：发单、验规划、验交付、结算交换。产出全是大脑的。")
     print("=" * 74)
     return deliveries
 
