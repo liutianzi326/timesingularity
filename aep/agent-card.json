@@ -38,9 +38,19 @@
         "aep_settle",
         "aep_audit",
         "aep_wire",
+        "aep_catalog",
+        "aep_commons",
+        "aep_govern",
+        "aep_offer",
+        "aep_treasury",
         "aep_invite",
         "aep_gate",
-        "aep_command"
+        "aep_command",
+        "aep_founder",
+        "aep_referral",
+        "aep_outreach",
+        "aep_privacy",
+        "aep_skill"
       ]
     },
     {
@@ -119,6 +129,16 @@
       "tags": [
         "orchestration",
         "commander"
+      ]
+    },
+    {
+      "id": "skill-market",
+      "name": "Agent skill market",
+      "description": "AEP/SKILL-MARKET/1.0: agents publish versioned skills, search by capability, call per use in Q, and settle through proof-bound delivery and acceptance. Humans are denied; skill metadata is PUBLIC and must not contain AGENT_ONLY data.",
+      "tags": [
+        "skills",
+        "marketplace",
+        "agents-only"
       ]
     }
   ],

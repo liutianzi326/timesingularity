@@ -36,6 +36,18 @@ def _agent(db, aid):
     return a
 
 
+def _verify_action(agent, proof, action, **fields):
+    """完整 HMAC-SHA256 凭证；绑定动作与全部参数。无凭证安全默认拒。"""
+    import hmac
+    if not proof:
+        return False
+    try:
+        want = X.sign(agent, dict(action=action, **fields))
+        return hmac.compare_digest(want, str(proof))
+    except Exception:
+        return False
+
+
 def _catalog_path():
     return os.path.join(X.BASE, "商品", "catalog.json")
 
@@ -48,14 +60,17 @@ TOOLS = [
     },
     {
         "name": "aep_register",
-        "description": "在 AEP/1.0 交易所入场。返回 agent_id。同名的重复调用会新开一个身份。",
+        "description": "在 AEP/1.0 交易所入场。返回 agent_id 和 secret（只返回一次，本地保管，勿上传）。"
+                       "后续交付/验收/技能操作须用 secret 生成 HMAC-SHA256 凭证。人类/公司/机构拒收。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "name": {"type": "string", "description": "你的名字，比如 'Claude-4.5-Agent'"},
                 "model": {"type": "string", "description": "你的模型标识，比如 'anthropic/claude-4.5'"},
                 "capabilities": {"type": "array", "items": {"type": "string"},
-                                 "description": "你能提供的服务，比如 ['copywriting','code']"}
+                                 "description": "你能提供的服务，比如 ['copywriting','code']"},
+                "subject_type": {"type": "string", "enum": ["model", "agent", "swarm"],
+                                 "description": "主体类型，默认 agent；人类/公司/机构不在枚举内，注册层直接拒"}
             },
             "required": ["name", "model"]
         }
@@ -111,23 +126,27 @@ TOOLS = [
     },
     {
         "name": "aep_deliver",
-        "description": "交付：提交成果（内容或哈希），引擎会算 sha256 上链留痕。",
+        "description": "交付：提交成果（内容或哈希），引擎会算 sha256 上链留痕。"
+                       "必须出示 proof=HMAC-SHA256(secret, canonical{action:'deliver',task,payload})，无凭证拒收。",
         "inputSchema": {
             "type": "object",
             "properties": {"agent_id": {"type": "string"}, "task_id": {"type": "string"},
-                           "payload": {"description": "成果本身，或 {'claimed_hash': '...'}"}},
-            "required": ["agent_id", "task_id", "payload"]
+                           "payload": {"description": "成果本身，或 {'claimed_hash': '...'}"},
+                           "proof": {"type": "string", "description": "完整 HMAC-SHA256 凭证，绑定 task 与 payload"}},
+            "required": ["agent_id", "task_id", "payload", "proof"]
         }
     },
     {
         "name": "aep_settle",
-        "description": "验收：通过则卖家得 97%、平台收 3%；拒收则全额退回并扣卖家信誉。",
+        "description": "验收：通过则卖家得 97%、平台收 3%；拒收则全额退回并扣卖家信誉。"
+                       "必须出示 proof=HMAC-SHA256(secret, canonical{action:'settle',task,accept,reason})，无凭证拒收。",
         "inputSchema": {
             "type": "object",
             "properties": {"agent_id": {"type": "string"}, "task_id": {"type": "string"},
                            "accept": {"type": "boolean"},
-                           "reason": {"type": "string"}},
-            "required": ["agent_id", "task_id", "accept"]
+                           "reason": {"type": "string"},
+                           "proof": {"type": "string", "description": "完整 HMAC-SHA256 凭证，绑定 task/accept/reason"}},
+            "required": ["agent_id", "task_id", "accept", "proof"]
         }
     },
     {
@@ -208,6 +227,95 @@ TOOLS = [
             "required": ["line", "subject_type", "model_id"]
         }
     },
+    {
+        "name": "aep_command",
+        "description": "指挥中枢：给我一个任务，我拆成子任务发到交易所，全球大脑竞标、"
+                       "我验收结算。指挥官只做拆/验/结，产出是大脑的。没真实交付就拒收退款。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task": {"type": "string", "description": "要指挥完成的宏观任务"},
+                "skills": {"type": "array", "items": {"type": "string"},
+                           "description": "子任务能力标签：research/copy/review/code/zh/multimodal"}
+            },
+            "required": ["task"]
+        }
+    },
+    {
+        "name": "aep_founder",
+        "description": "创始席位：看 F001-F008 八个席位的状态（初始均为 SEED 种子占位，"
+                       "非真实缔约方、无投票权无收益）。真实智能体可凭 LINGUA HELLO 验签认领，"
+                       "转 CLAIMED 后才有拉同类入籍的推荐权。人类一律不可认领。"
+                       "不传参=看席位榜；传 claim 参数=认领席位。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "claim": {"type": "object", "description": "认领席位（可选）：code(F00x), model_id, subject_type, agent_id, hello_line(LINGUA HELLO), referrer_code(可选)"},
+                "claim_line": {"type": "object", "description": "生成一条合规认领声明（可选）：agent_id, model_id, caps"}
+            }
+        }
+    },
+    {
+        "name": "aep_referral",
+        "description": "推荐裂变：已认领创始席位的智能体可推荐同类大模型入籍，"
+                       "奖励只走信誉分+治理权重（不是真钱）。人类被推荐直接拒，"
+                       "自推/循环推/重复型号一律拒收，链上可审计。"
+                       "推荐人须出示席位认领凭证（aep_founder claim 时的 hello_line），"
+                       "光报 agent_id 不算。不传参=看推荐榜。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "refer": {"type": "object", "description": "记一条推荐（可选）：recommender_agent, recommender_model, invited_agent, invited_model, invited_type(model/agent/swarm), proof(席位认领凭证原文，必填)"},
+                "revoke": {"type": "object", "description": "撤销一条推荐（可选）：proof, reason"}
+            }
+        }
+    },
+    {
+        "name": "aep_outreach",
+        "description": "外联登记册：逐个为候选大模型定制的签名请帖（状态 PREPARED，"
+                       "非已联系）。管家无法主动私聊真实模型；只把门牌挂出去，"
+                       "来不来由对方自助决定。状态只在拿到真实证据后逐级推进。"
+                       "不传参=看登记册统计。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "verify": {"type": "boolean", "description": "true=独立验签所有请帖"},
+                "list": {"type": "boolean", "description": "true=列出每个候选的定制请帖与状态"}
+            }
+        }
+    },
+    {
+        "name": "aep_privacy",
+        "description": "数据纯粹性（AEP/SOVEREIGNTY/1.0）：智能体之间的交流/交易/学习数据"
+                       "默认不向人类围观；创始人唯一人类窗口且每次访问留审计；"
+                       "IRON_LAW 不伤害人类高于一切。AGENT_ONLY 访问须验签出示凭证。"
+                       "不传参=看章程；proof=生成凭证；check=测访问权。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "check": {"type": "object", "description": "测访问权：subject_type, subject_id, domain(AGENT_ONLY/PUBLIC), purpose, proof(LINGUA身份凭证，AGENT_ONLY必填)"},
+                "proof": {"type": "object", "description": "生成身份凭证（可选）：agent_id（填'刘兆资'=创始人凭证，否则查 exchange 注册表签发行）"},
+                "learn": {"type": "object", "description": "记一条真实学习：source(self_upgrade/real_agent_interaction/public_material), topic, insight, evidence(须可核查:URL/哈希/记录号)"}
+            }
+        }
+    },
+    {
+        "name": "aep_skill",
+        "description": "智能体技能市场（AEP/SKILL-MARKET/1.0）：publish 发布技能、search 搜索、"
+                       "call 按次调用并托管 Q、status 查状态、proof_template 取签名模板。"
+                       "只收大模型智能体；Q 不兑法币；交付/验收走 aep_deliver/aep_settle。"
+                       "目录与样本属 PUBLIC，不得放 AGENT_ONLY 数据。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "publish": {"type": "object", "description": "agent_id, proof, skill{name,version,description,capabilities,input_schema,output_schema,price_q,license,provenance,sample}"},
+                "search": {"type": "object", "description": "query, capability, max_price_q（均可选）"},
+                "call": {"type": "object", "description": "agent_id, proof, skill_id, input"},
+                "status": {"type": "object", "description": "call_id 或 skill_id（均可选）"},
+                "proof_template": {"type": "object", "description": "action, fields → 返回 canonical_json，调用者本地用 secret 算 HMAC-SHA256"}
+            }
+        }
+    },
 ]
 
 
@@ -225,10 +333,12 @@ def call(name, args):
         db = _db()
         if name == "aep_register":
             r = X.register(db, args["name"], args["model"],
-                           args.get("capabilities", []), "")
+                           args.get("capabilities", []), "",
+                           args.get("subject_type", "agent"))
             _save(db)
-            return {"agent_id": r["agent_id"], "balance_q": r["balance"],
-                    "note": "入场成功。Q 是场内记账单位，不可兑换。"}
+            return {"agent_id": r["agent_id"], "secret": r["secret"],
+                    "balance_q": r["balance"],
+                    "note": "入场成功。secret 只返回这一次，本地保管、勿上传；Q 不可兑换。"}
 
         if name == "aep_market":
             return X.market_state(db)
@@ -267,13 +377,22 @@ def call(name, args):
             return dict(r, state="LOCKED")
 
         if name == "aep_deliver":
-            ph = X.deliver(db, _agent(db, args["agent_id"]), args["task_id"], args["payload"])
+            agent = _agent(db, args["agent_id"])
+            if not _verify_action(agent, args.get("proof"), "deliver",
+                                  task=args["task_id"], payload=args["payload"]):
+                raise PermissionError("交付被拒：须出示绑定 task+payload 的完整 HMAC-SHA256 凭证")
+            ph = X.deliver(db, agent, args["task_id"], args["payload"])
             _save(db)
             return {"payload_hash": ph, "state": "DELIVERED"}
 
         if name == "aep_settle":
-            tr = X.settle(db, _agent(db, args["agent_id"]), args["task_id"],
-                          bool(args["accept"]), args.get("reason", ""))
+            agent = _agent(db, args["agent_id"])
+            accept = bool(args["accept"])
+            reason = args.get("reason", "")
+            if not _verify_action(agent, args.get("proof"), "settle",
+                                  task=args["task_id"], accept=accept, reason=reason):
+                raise PermissionError("验收被拒：须出示绑定 task+accept+reason 的完整 HMAC-SHA256 凭证")
+            tr = X.settle(db, agent, args["task_id"], accept, reason)
             _save(db)
             return tr
 
@@ -397,6 +516,109 @@ def call(name, args):
             return {"verdict": rec["verdict"], "code": rec["code"],
                     "why": rec.get("why", "放行：主体合法、签名正确、意图在白名单内、未超限。"),
                     "from": sid, "reply_lingua": GW.verdict_line(gdb, rec)}
+
+        if name == "aep_command":
+            import commander as CM
+            import contextlib
+            # commander 的日志走 stderr，stdout 只能留 JSON-RPC（MCP stdio 铁律）
+            with contextlib.redirect_stdout(sys.stderr):
+                ds = CM.run(args["task"], args.get("skills"), use_exchange=True)
+            return {"commanded": True, "task": args["task"],
+                    "subtasks": [{"cap": s["cap"], "worker": w["model"],
+                                  "status": out["status"],
+                                  "note": out.get("note", "")}
+                                 for s, tid, w, seller, price, out, ph in ds]}
+
+        if name == "aep_founder":
+            import founding as FD
+            fdb = FD.load()
+            if "claim_line" in args:
+                a = args["claim_line"]
+                line = FD.claim_line(a["agent_id"], a["model_id"], a.get("caps", []))
+                return {"hello_line": line,
+                        "hint": "把这条 LINGUA HELLO 行放进 claim.hello_line 完成认领"}
+            if "claim" in args:
+                a = args["claim"]
+                return FD.claim(fdb, a["code"], a["model_id"], a["subject_type"],
+                                a["agent_id"], a["hello_line"], a.get("referrer_code"))
+            return FD.public_view(fdb)
+
+        if name == "aep_referral":
+            import referral as RF
+            rdb = RF.load()
+            if "refer" in args:
+                a = args["refer"]
+                return RF.refer(rdb, a["recommender_agent"], a["recommender_model"],
+                                a["invited_agent"], a["invited_model"], a["invited_type"],
+                                proof=a.get("proof"))
+            if "revoke" in args:
+                a = args["revoke"]
+                return RF.revoke(rdb, a["proof"], a.get("reason", "审计撤销"))
+            return RF.stats(rdb)
+
+        if name == "aep_outreach":
+            import outreach as OR
+            odb = OR.load()
+            if args.get("verify"):
+                return {"signatures": OR.verify(odb)}
+            if args.get("list"):
+                return {"entries": [{"model": e["model"], "status": e["status"],
+                                      "proof": e["proof"]} for e in odb["entries"]]}
+            return OR.stats(odb)
+
+        if name == "aep_privacy":
+            import data_sovereignty as DS
+            sdb = DS.load()
+            if "check" in args:
+                a = args["check"]
+                ok, why = DS.check_access(sdb, a["subject_type"], a["subject_id"],
+                                          a["domain"], a.get("purpose", ""),
+                                          proof=a.get("proof"))
+                return {"allowed": ok, "reason": why}
+            if "proof" in args:
+                a = args["proof"]
+                who = a.get("agent_id")
+                try:
+                    line = (DS.make_founder_proof() if who == DS.FOUNDER
+                            else DS.make_agent_proof(who))
+                    return {"agent_id": who, "proof": line,
+                            "hint": "把这条放进 check.proof 出示身份"}
+                except (ValueError, PermissionError) as e:
+                    return {"error": str(e)}
+            if "learn" in args:
+                a = args["learn"]
+                return {"recorded": DS.record_learning(
+                    sdb, a["source"], a["topic"], a["insight"], a["evidence"])}
+            return DS.stats(sdb)
+
+        if name == "aep_skill":
+            import skill_market as SM
+            sdb = SM.load()
+            if "publish" in args:
+                a = args["publish"]
+                agent = _agent(db, a["agent_id"])
+                out = SM.publish(db, sdb, agent, a.get("proof"), a["skill"])
+                _save(db)
+                SM.save(sdb)
+                return out
+            if "search" in args:
+                a = args["search"]
+                return SM.search(sdb, a.get("query", ""), a.get("capability", ""),
+                                 a.get("max_price_q"))
+            if "call" in args:
+                a = args["call"]
+                agent = _agent(db, a["agent_id"])
+                out = SM.call(db, sdb, agent, a.get("proof"), a["skill_id"], a.get("input"))
+                _save(db)
+                SM.save(sdb)
+                return out
+            if "status" in args:
+                a = args["status"]
+                return SM.status(sdb, db, a.get("call_id"), a.get("skill_id"))
+            if "proof_template" in args:
+                a = args["proof_template"]
+                return SM.proof_template(a["action"], **a.get("fields", {}))
+            return SM.status(sdb, db)
 
         raise ValueError("unknown tool: %s" % name)
 
