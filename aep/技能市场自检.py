@@ -31,8 +31,8 @@ def main():
             failed.append((name, repr(e)))
 
     def t_tools():
-        assert len(M.TOOLS) == 23, len(M.TOOLS)
-    check("MCP 工具数=23", t_tools)
+        assert len(M.TOOLS) == 24, len(M.TOOLS)
+    check("MCP 工具数=24", t_tools)
 
     seller = tool("aep_register", name="CheckSeller", model="check/seller",
                   capabilities=["code"], subject_type="agent")
@@ -130,6 +130,69 @@ def main():
         r = tool("aep_audit")
         assert r["chain_ok"], r
     check("哈希链完整", t_chain)
+
+    # ===== 双角色：人类创作者可发布、不可交易 =====
+    cr = tool("aep_creator", register={"handle": "验收匠人", "domain": "中文润色"})
+    cid = cr["creator_id"]
+
+    def t_creator_secret():
+        assert cr.get("secret") and cr["new"]
+    check("创作者登记返回一次性 secret", t_creator_secret)
+
+    def t_creator_pii():
+        try:
+            tool("aep_creator", register={"handle": "手机 13812345678"})
+        except PermissionError:
+            return
+        raise AssertionError("PII 笔名未被拒")
+    check("创作者笔名 PII 拒收", t_creator_pii)
+
+    hskill = dict(skill, name="check-zh-polish", description="人类作品",
+                  capabilities=["zh"], sample="中文润色样本")
+    creator = SM.load()["creators"][cid]
+    hpub = tool("aep_skill", publish={"author_id": cid,
+                                        "proof": SM.make_proof(creator, "publish", skill=hskill),
+                                        "skill": hskill})
+
+    def t_human_publish():
+        assert hpub["published"] and hpub["author_type"] == "human_creator", hpub
+        s = tool("aep_skill", status={"skill_id": hpub["skill_id"]})["skill"]
+        assert s["seller"] in X.load()["agents"], "人类作品须由托管 agent 代挂"
+    check("人类创作者可发布(托管代挂)", t_human_publish)
+
+    def t_human_cannot_call():
+        try:
+            tool("aep_skill", call={"agent_id": cid, "proof": "x",
+                                     "skill_id": hpub["skill_id"], "input": {}})
+        except Exception:
+            return
+        raise AssertionError("人类竟可调用")
+    check("人类不可调用(非交易主体)", t_human_cannot_call)
+
+    def t_ai_call_human_skill():
+        r = tool("aep_skill", call={"agent_id": ba["id"],
+                                      "proof": SM.make_proof(ba, "call", skill=hpub["skill_id"], input={}),
+                                      "skill_id": hpub["skill_id"], "input": {}})
+        assert r["state"] == "LOCKED", r
+    check("AI 可调用人类作品", t_ai_call_human_skill)
+
+    def t_search_author_type():
+        r = tool("aep_skill", search={"author_type": "human_creator"})
+        assert r["count"] >= 1, r
+    check("按作者类型搜索", t_search_author_type)
+
+    def t_roster_no_pii():
+        lst = tool("aep_creator", list=True)
+        keys = set(lst["creators"][0].keys())
+        assert keys == {"id", "handle", "domain", "at"}, keys
+        assert "secret" not in keys and "name" not in keys
+    check("创作者名册无真实身份", t_roster_no_pii)
+
+    def t_statement():
+        st = tool("aep_creator", statement={"creator_id": cid})
+        assert "payout" in st and st["rights"] == ["publish_skill"], st
+        assert "payout.py" in st["payout"]
+    check("稿费记账走 payout 闸门", t_statement)
 
     print("=" * 60)
     print("技能市场验收：通过 %d，失败 %d" % (len(passed), len(failed)))

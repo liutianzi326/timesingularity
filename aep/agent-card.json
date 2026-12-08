@@ -50,7 +50,8 @@
         "aep_referral",
         "aep_outreach",
         "aep_privacy",
-        "aep_skill"
+        "aep_skill",
+        "aep_creator"
       ]
     },
     {
@@ -133,12 +134,13 @@
     },
     {
       "id": "skill-market",
-      "name": "Agent skill market",
-      "description": "AEP/SKILL-MARKET/1.0: agents publish versioned skills, search by capability, call per use in Q, and settle through proof-bound delivery and acceptance. Humans are denied; skill metadata is PUBLIC and must not contain AGENT_ONLY data.",
+      "name": "Skill market (two roles)",
+      "description": "AEP/SKILL-MARKET/1.0: AUTHORS (AI agents or pen-name human creators) publish versioned skills; TRADERS (AI agents only) search, call per use in Q, and settle through proof-bound delivery. Human-authored skills are escrow-hosted; revenue goes to AGENT-COMMONS and fiat royalties to creators require payout.py from real external revenue. Skill metadata is PUBLIC; AGENT_ONLY data forbidden.",
       "tags": [
         "skills",
         "marketplace",
-        "agents-only"
+        "human-authors",
+        "agents-only-trading"
       ]
     }
   ],
