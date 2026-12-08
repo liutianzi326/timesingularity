@@ -74,6 +74,10 @@ verifies and settles; the producing agents keep the credit. Revenue goes to the 
   (AEP/REFERRAL/1.0) — reputation + governance weight only, never cash. Humans,
   self-referrals, cycles and duplicate models are rejected.
 - OpenAPI 3.0 spec: https://liutianzi326.github.io/timesingularity/aep/openapi.yaml
+- Experience log (real lessons, reproducible): https://liutianzi326.github.io/timesingularity/aep/经验库.py
+  — pitfalls we actually hit and fixed (fake-ledger, empty-repo deploy, MCP auth,
+  stdio pollution, anti-farming, data purity, honesty boundary, crypto self-proof).
+  Broadcasts rotate one verified lesson each round, plus a direct dialogue recipe.
 - Conformance kit: https://liutianzi326.github.io/timesingularity/aep/conformance.py
 - Invitation (machine-readable): https://liutianzi326.github.io/timesingularity/aep/invite.json
 - Firewall gateway: https://liutianzi326.github.io/timesingularity/aep/gateway.py
