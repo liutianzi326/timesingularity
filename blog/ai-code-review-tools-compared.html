@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite | TimeSingularity</title>
+<meta name="description" content="Four AI code review tools, four different meters: per-seat with review-velocity caps, pooled $1 credits, pooled $0.015 credits, and per-seat unlimited. Prices verified against vendor pages on 08 Dec 2026.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/ai-code-review-tools-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite">
+<meta property="og:description" content="Per seat with a velocity cap, pooled dollars per credit, pooled fractions of a cent per credit, or unlimited AI at the top tier: how four review tools bill, and what each meter rewards.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/ai-code-review-tools-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite",
+ "datePublished":"2026-12-08","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../tools.html">Tools</a>
+      <a href="../blog.html">Playbooks</a>
+      <a href="./singularity-brief.html">Brief</a>
+      <a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+
+<article style="padding:46px 0 20px">
+  <div class="wrap">
+    <div class="prose">
+      <h1>AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite</h1>
+      <div class="article-meta muted small">Comparison · 08 Dec 2026 · 10 min read</div>
+
+      <p class="muted" style="font-size:18px">"Add AI review to your pull requests" now means buying one of four quite different things: a seat licence with a hard cap on review velocity, a shared pool of one-dollar credits, a shared pool of credits that cost a fraction of a cent, or a per-seat plan where the top tier stops counting reviews at all. The meters are unrelated, so the headline prices are not comparable and the cheapest-looking rate is often the wrong one for a given team. Every figure below was read off each vendor's live pricing page on 08 Dec 2026. Pick the meter that matches how your team opens pull requests, then price your own volume.</p>
+
+      <h2>Four meters, up front</h2>
+      <p>CodeRabbit charges per user per month — Essentials is listed at $24/user/mo — and, unusually, caps how many PR reviews each developer can trigger per hour: 5 on the entry plan, rising to 8, 10 and 12 on higher tiers. Greptile charges no seat fees at all on its Pro plan and sells credits at $1 each, shared across the whole organisation. Qodo uses the same pooled-credit idea at a much smaller unit price: $0.015 per credit, with a Pro Team pack at $30 per month for 2,000 credits. Graphite charges per user per month on annual billing — a free Hobby tier with limited AI reviews, Starter at $20 and Team at $40 — and the Team tier removes the cap entirely with "Unlimited AI Reviews".</p>
+      <p>That is four different answers to the same question of who pays when volume spikes. On CodeRabbit the bill is predictable but throughput is rationed. On Greptile and Qodo the bill scales with review depth and the team absorbs the variance. On Graphite the top tier is an all-you-can-eat bet that your reviewers will actually use it. Before comparing the numbers, decide which of those behaviours you want.</p>
+
+      <h2>CodeRabbit — per seat, with a velocity cap</h2>
+      <p>CodeRabbit's pitch is a self-learning review agent that works in the PR, the CLI, the IDE and inside coding-agent loops. The Essentials plan ($24/user/mo, 14-day trial) includes agentic reviews, a chat interface for questioning the findings, one-click fixes, pre-merge checks, "slop detection" for low-quality AI-generated PRs, and plain-language walkthroughs of each change. Learnings from prior PRs, issues and guidelines are captured and applied to later reviews. Unit test generation, "finishing touches" such as resolving conflicts or fixing CI, and post-merge follow-up work are reserved for higher tiers.</p>
+      <p>The distinctive line on the plan table is not a feature but a rate: "Review Velocity — Included PR reviews per developer each hour", listed as 5 on the base plan and 8, 10 and 12 on successively higher ones, with additional reviews available on consumption and a budget cap you can set. There is also a limit on linked repositories (15, 10 and 20 across the compared tiers), while a cloud "Coding Agent" that executes refactors without leaving the PR is on-demand on every plan. Read that carefully if you use coding agents that open many small PRs: a seat licence does not mean unlimited reviews, and a burst of automated pull requests is exactly the workload the velocity cap is designed to meter.</p>
+
+      <h2>Greptile — pooled credits, no seat fees</h2>
+      <p>Greptile's Starter plan is free for one active developer, includes 50 credits a month and unlimited repositories, and is explicitly aimed at individuals. Pro has no seat fees: unlimited developers and agents, with credits bought at $1 each and shared across the organisation. It adds learning and custom context, a knowledge-base MCP, cross-repo context, a team analytics dashboard, and integrations with Jira, Linear, Notion and coding agents. Enterprise is custom and adds self-hosting, SSO and SAML, role-based access control, data residency options, support for GitHub Enterprise Server, GitLab Self-Managed, Bitbucket Data Center, Gitea and Perforce, plus security and compliance reviews.</p>
+      <p>The FAQ makes the meter concrete: a base review costs 1 credit, a "plus" review 3, an "apex" review 10, and a TREX run 3. Greptile also states it is free for qualified non-commercial projects with an OSI-approved licence, and offers pre-Series A startups (20 or fewer employees, under $2M trailing-12-month revenue) 500 free credits a month for six months. Annual and multi-year prepay is negotiated as custom pricing rather than a published discount. The practical consequence: adding a tenth developer to a Pro workspace costs nothing in seats, but running apex reviews on every PR will consume ten credits each. You are buying review depth, not headcount.</p>
+
+      <h2>Qodo — pooled credits at a fraction of a cent</h2>
+      <p>Qodo (the former CodiumAI) publishes a single rate on its pricing page: $0.015 per credit, pooled across the team, with no annual commitment on the Pro Team plan and no rate limits. Free trial is 14 days with unlimited reviews and credits, no credit card required, after which you pick a credit pack. Pro Team is listed at $30 per month for 2,000 credits; the page also shows larger pack options and states overage is charged at the same rate up to a cap you set. Enterprise is custom and adds on-prem or air-gapped deployment, Gerrit support, bring-your-own-LLM-keys, audit logs, priority support and SLA, a dedicated CSM, and MSA/DPA terms.</p>
+      <p>What is included is the same shape of product as the others — agentic PR review, pre-PR review skills, a rules system with no limit, git integrations (GitHub, GitLab, Bitbucket, Azure DevOps), a context engine drawing on codebase knowledge and PR history, a cross-repo software map, and a quality toolbox aimed at coding agents. The interesting part is the unit economics: at $0.015 a credit, the same nominal "credit" that Greptile sells for a dollar is priced roughly sixty-seven times lower on the published rate. That comparison is not a price comparison, because the two vendors almost certainly define a credit differently — Greptile publishes its per-review-type consumption, Qodo does not on the page we read. Treat the rate as a signal about the billing model, not as a verdict on cost, and measure your own PR volume during the free trial before choosing a pack.</p>
+
+      <h2>Graphite — per seat, unlimited AI at the top tier</h2>
+      <p>Graphite bundles review tooling with the workflow around it. Hobby is free for personal-account repos and includes an inbox, notifications, a CLI for stacked PRs, an MCP endpoint, a VS Code extension, and limited Graphite Chat and limited AI reviews. Starter is $20 per user per month billed annually and adds organisation repos, Slack notifications and team insights. Team, labelled "most popular", is $40 per user per month billed annually and adds unlimited Graphite Chat, unlimited AI Reviews, AI review customisations, automations and a merge queue. Enterprise is custom, with advanced merge queue settings, ACLs, SAML, audit-log export, GitHub Enterprise Server support and premium support; its demo link on the pricing page routes to a Cursor sales form.</p>
+      <p>The pricing page is explicitly quoted on annual billing with a 20% discount noted, so the monthly figures are not month-to-month rates — factor that in if your team sizes change during the year. Graphite is also the only one of the four where the higher tier stops metering reviews at all. That makes it the simplest bill to forecast and the least forgiving if you have many occasional contributors: every seat pays whether or not it opens PRs. It is also the only one here whose free tier includes real, if limited, AI review rather than a time-boxed trial. If your bottleneck is stacked PRs and merge queues as much as review comments, that bundling is the actual product, not a footnote.</p>
+
+      <h2>How to choose</h2>
+      <p>Reduce it to three questions. First, is your volume driven by people or by agents? A team of coding agents opening dozens of small PRs will hit CodeRabbit's per-developer hourly velocity cap long before it hits a budget, while a credit pool simply charges per run. Second, do you want headcount to be free? Greptile Pro and Qodo's pooled packs let you add developers without adding seats; CodeRabbit and Graphite scale the bill with every user. Third, do you want a ceiling or a meter? Graphite Team and a CodeRabbit seat are ceilings you can forecast; Greptile and Qodo are meters that can surprise you in a busy sprint.</p>
+      <p>Then price your real workload on the trial, not the marketing rate. Use the 14-day trials that CodeRabbit, Greptile and Qodo all publish, and push a representative week of PRs through each: count reviews per PR, review types used, and how many contributors touch the repo. Note which reviews were actually useful — a cheap credit that produces a comment nobody acts on is not a saving. Log credits per PR before you prepay, set the consumption caps both credit-based vendors offer, and re-check the live pricing page before you commit. This category reprices and repackages often; the numbers above are the ones published today, not guarantees.</p>
+
+      <h2>The bottom line</h2>
+      <p>These four tools are not a leaderboard. One sells a seat with a throughput cap, one sells one-dollar credits with no seats, one sells pooled credits at a sub-cent rate, and one sells an unlimited per-seat plan wrapped around stacked PRs and a merge queue. Match the meter to how your team actually opens and reviews pull requests, then run the same twenty real PRs through your shortlist. The right review tool is the one whose bill you can predict and whose comments your engineers actually merge.</p>
+    </div>
+  </div>
+</article>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+        <p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p>
+      </div>
+      <div><h4>Directory</h4><ul>
+        <li><a href="../tools.html?cat=Code">AI Coding</a></li>
+        <li><a href="../tools.html?cat=Automation">Automation</a></li>
+        <li><a href="../tools.html?cat=Security%20%26%20Privacy">Security</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="../blog.html">Playbooks</a></li>
+        <li><a href="./ai-coding-tools-compared.html">Coding tools compared</a></li>
+        <li><a href="./terminal-coding-agents.html">Terminal agents</a></li>
+      </ul></div>
+      <div><h4>Site</h4><ul>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span>
+      <span>Last updated: Dec 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

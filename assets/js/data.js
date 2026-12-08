@@ -1,5 +1,5 @@
 /* Tool directory data — single source of truth for the whole site.
-   298 tools / 36 articles / 13 categories (as of Dec 2026).
+   298 tools / 37 articles / 13 categories (as of Dec 2026).
 
    `aff`  = affiliate or utm-tagged URL. Leave "" to fall back to `url`.
    `hot`  = featured on the homepage trending row.
@@ -111,7 +111,7 @@ window.TS_TOOLS = [
   {id:"relevance",name:"Relevance AI",cat:"Automation",pricing:"Freemium",url:"https://relevanceai.com",aff:"",hot:false,tagline:"Build a workforce of role-specific agents, no code required."},
   {id:"superagent",name:"Superagent",cat:"Automation",pricing:"Free",url:"https://superagent.sh",aff:"",hot:false,tagline:"Open-source agent runner. Useful when your data cannot touch a third party."},
   {id:"lindy",name:"Lindy",cat:"Automation",pricing:"Freemium",url:"https://www.lindy.ai",aff:"",hot:false,tagline:"Slack-native AI teammate for routines, inbox triage and meeting follow-up. Pauses anything with outside impact for approval."},
-  {id:"fellou",name:"Fellou",cat:"Automation",pricing:"Freemium",url:"https://fellou.ai",aff:"",hot:false,tagline:"Agentic browser that plans a task, shows you the plan, then drives real websites — including logged-in ones — in a background workspace."},
+  {id:"fellou",name:"Eazo",cat:"Automation",pricing:"Freemium",url:"https://eazo.ai",aff:"",hot:false,tagline:"App builder pivoting to a relational personal agent; existing apps stay, with Eazo 3.0 on a waitlist."},
 
   /* ---------- Research (20) ---------- */
   {id:"perplexity",name:"Perplexity",cat:"Research",pricing:"Freemium",url:"https://www.perplexity.ai",aff:"",hot:true,tagline:"Cited answers with sources you can check. The right first tab for any research task."},
@@ -355,6 +355,7 @@ window.TS_TOOLS = [
 window.TS_CATS = ["LLM & Chat","Image","Video","Audio","Code","Automation","Research","Productivity","SEO & Writing","Data","Marketing & Ops","Security & Privacy","Sales & CRM"];
 
 window.TS_POSTS = [
+  {slug:"ai-code-review-tools-compared",title:"AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite",date:"2026-12-08",cat:"Comparison",excerpt:"Four review tools, four unrelated meters: a seat with an hourly velocity cap, pooled $1 credits, pooled $0.015 credits, and a per-seat unlimited tier. Prices verified against vendor pages — because the meter, not the feature list, decides the bill."},
   {slug:"ai-search-apis-compared",title:"AI Search APIs Compared: Tavily vs Exa vs Serper",date:"2026-12-06",cat:"Comparison",excerpt:"Three search APIs for LLM agents, three unrelated meters: a research credit, a per-endpoint request rate, and a prepaid Google SERP query. Prices verified against vendor pages — because the index and the unit, not the benchmark, decide the bill."},
   {slug:"browser-agents-compared",title:"Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl",date:"2026-12-04",cat:"Comparison",excerpt:"Per task, per browser hour, per page credit, or book-a-demo: four ways to put an AI behind a browser, and four unrelated meters. Prices verified against vendor pages — because the unit you consume, not the benchmark, decides the bill."},
   {slug:"ai-image-generators-compared",title:"AI Image Generators Compared: Ideogram vs Recraft vs FLUX vs Firefly",date:"2026-12-01",cat:"Comparison",excerpt:"Four image platforms, four different meters: weekly credits, per-second video, open weights and commercial-safety guarantees. Prices verified against vendor pages — because the meter and the rights policy, not the benchmark clip, decide the purchase."},

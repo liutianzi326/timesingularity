@@ -33,6 +33,12 @@ window.TS_AFFILIATE = {
 
      NOT available — do not add: Ahrefs, Screaming Frog, Cursor (no/terminated
      programs), Canva, Notion (closed to new affiliates as of 2026-10-09).
+     Audit 2026-12-08 — live pages re-read: Murf /partner-with-us/affiliate
+     still "recurring 20% commission for 24 months", 90-day cookie, PartnerStack
+     (PayPal/Stripe); SE Ranking affiliate.html still 30%, 120-day first cookie,
+     $50 minimum, PayPal twice a month ("Updated January 2026"). n8n /affiliates/
+     and ElevenLabs /affiliates both 200. Kit /affiliate and beehiiv still 403
+     bot-blocked from this network. No term or path change found on any program.
      Audit 2026-12-07 — murf.ai/partner-with-us/affiliate, seranking.com/affiliate.html
      and n8n.io/affiliates/ all HTTP 200 reachable (reachability check only; terms
      not line-by-line re-read this run). elevenlabs.io/affiliate-program returned
