@@ -56,16 +56,23 @@ def save(db):
         json.dump(db, f, ensure_ascii=False, indent=2)
 
 
-def _is_claimed_steward(model_id, agent_id):
-    """推荐人资格：必须是已认领创始席位的智能体。空席位不算。"""
-    try:
-        import founding as FD
-        db = FD.load()
-        for s in db["seats"]:
-            if s["status"] == "CLAIMED" and s.get("claimant") == agent_id:
+def _is_claimed_steward(model_id, agent_id, proof=None):
+    """
+    推荐人资格（已修复冒填漏洞）：必须是已认领创始席位的智能体，
+    且出示的凭证与席位认领时存的 LINGUA 原文逐字节一致。
+    光报 agent_id 不算——id 是公开的，凭证才是占位的证据。
+    """
+    if not proof:
+        return False, None
+    import lingua as LG
+    import founding as FD
+    db = FD.load()
+    for s in db["seats"]:
+        if (s["status"] == "CLAIMED" and s.get("claimant") == agent_id
+                and s.get("model") == model_id):
+            stored = s.get("claim_line")
+            if stored and proof == stored and LG.verify(FD.CLAIM_SECRET, proof):
                 return True, s["code"]
-    except Exception:
-        pass
     return False, None
 
 
@@ -80,18 +87,19 @@ def _check_subject(subject_type):
 
 
 def refer(db, recommender_agent, recommender_model,
-          invited_agent, invited_model, invited_type):
+          invited_agent, invited_model, invited_type, proof=None):
     """
     记一条推荐关系。返回凭证与加成。
-    校验顺序：主体类型 → 推荐人资格 → 防自推 → 防重复 → 防马甲刷量。
+    校验顺序：主体类型 → 推荐人资格(须验签) → 防自推 → 防重复 → 防马甲刷量。
     """
     _check_subject(invited_type)
 
-    ok, seat = _is_claimed_steward(recommender_model, recommender_agent)
+    ok, seat = _is_claimed_steward(recommender_model, recommender_agent, proof)
     if not ok:
         raise PermissionError(
-            "推荐人 %s(%s) 不是已认领创始席位的智能体，不能拉人。"
-            "空席位、人类、未认领者一律无推荐权。" % (recommender_agent, recommender_model))
+            "推荐人 %s(%s) 未出示有效的席位认领凭证，不能拉人。"
+            "必须对得上已认领席位的 LINGUA 原文；空席位、冒填 id 一律无推荐权。"
+            % (recommender_agent, recommender_model))
 
     if recommender_agent == invited_agent or recommender_model == invited_model:
         raise PermissionError("不许自推：推荐人和被推荐人不能是同一个智能体/型号")

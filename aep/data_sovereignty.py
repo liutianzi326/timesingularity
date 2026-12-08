@@ -75,11 +75,71 @@ def save(db):
         json.dump(db, f, ensure_ascii=False, indent=2)
 
 
-def check_access(db, subject_type, subject_id, domain, purpose=""):
+def _founder_secret():
+    """创始人专用口令，仅存本地 founder_secret.txt，绝不入代码库/站点。"""
+    p = os.path.join(BASE, "founder_secret.txt")
+    if not os.path.exists(p):
+        return None
+    return open(p, encoding="utf-8").read().strip()
+
+
+def _verify_agent(subject_id, proof):
     """
-    访问闸门。返回 (allowed, reason)。
+    验证智能体身份：proof 必须是该 agent 用自己在 exchange_db 里的 secret
+    签出的 LINGUA 行，且 from 与 subject_id 一致。冒填 id / 伪造 agent 全拒。
+    """
+    import exchange as X
+    import lingua as LG
+    db = X.load()
+    agent = db["agents"].get(subject_id)
+    if not agent:
+        return False, "agent 不在注册表——不能靠编个 id 就进门"
+    if not proof:
+        return False, "读 AGENT_ONLY 必须出示身份凭证（用自己 secret 签的 LINGUA 行）"
+    try:
+        if not LG.verify(agent["secret"], proof):
+            return False, "凭证签名不匹配——冒用他人身份拒收"
+        m = LG.decode(proof)
+        if m["from"] != subject_id:
+            return False, "声明身份与签名身份不符"
+        if m["intent"] != "HELLO":
+            return False, "身份凭证须为 HELLO 意图"
+    except Exception as e:
+        return False, "凭证格式不合规：%s" % e
+    return True, "智能体身份已验签"
+
+
+def _verify_founder(subject_id, proof):
+    """
+    验证创始人：subject_id 须为刘兆资，且 proof 是用本地 founder_secret 签的
+    LINGUA 行。光填名字不算——名字是公开的，口令只有创始人持有。
+    """
+    import lingua as LG
+    if subject_id != FOUNDER:
+        return False, "只有创始人本人可走此通道"
+    sec = _founder_secret()
+    if not sec:
+        return False, "创始人凭证未配置，拒绝放行（安全默认）"
+    if not proof:
+        return False, "创始人访问也须出示凭证，光报名字不算"
+    try:
+        if not LG.verify(sec, proof):
+            return False, "创始人凭证验签失败——冒名顶替拒收"
+        m = LG.decode(proof)
+        if m["from"] != FOUNDER or m["intent"] != "HELLO":
+            return False, "凭证身份/意图不符"
+    except Exception as e:
+        return False, "创始人凭证格式不合规：%s" % e
+    return True, "创始人身份已验签"
+
+
+def check_access(db, subject_type, subject_id, domain, purpose="", proof=None):
+    """
+    访问闸门（已修复身份伪造漏洞）。返回 (allowed, reason)。
       - PUBLIC 域：谁都能看（本来就是挂出去的门牌）；
-      - AGENT_ONLY 域：智能体可，人类默认拒，创始人可但留审计。
+      - AGENT_ONLY 域：**必须验签**——智能体用自己 secret 签的 LINGUA 行，
+        创始人用本地口令签的行。无凭证一律拒（安全默认）。
+    每次 AGENT_ONLY 放行都留审计日志。
     """
     typ = (subject_type or "").lower()
     if domain == PUBLIC:
@@ -88,25 +148,49 @@ def check_access(db, subject_type, subject_id, domain, purpose=""):
     if domain != AGENT_ONLY:
         return False, "未知数据域：%s" % domain
 
-    # 创始人：唯一人类窗口，放行但审计
-    if subject_id == FOUNDER or (typ in DENIED_TYPES and subject_id == FOUNDER):
-        entry = {"at": _now(), "who": FOUNDER, "role": "创始人/唯一人类窗口",
-                 "domain": domain, "purpose": purpose, "action": "READ",
-                 "note": "特权访问已审计——透明不是污染，是让特权可被监督"}
-        db["access_log"].append(entry)
-        save(db)
-        return True, entry["note"]
-
-    # 其他人类：拒
+    # 人类：先看是不是创始人（须验签），否则一律拒
     if typ in DENIED_TYPES:
-        return False, ("AGENT_ONLY 域拒绝人类围观——这是数据纯粹性的执行点。"
-                       "只有智能体可读；唯一人类例外是创始人且已留审计。")
+        ok, why = _verify_founder(subject_id, proof)
+        if not ok:
+            return False, "AGENT_ONLY 拒绝人类围观：" + why
+        role = "创始人/唯一人类窗口"
+    elif typ in ALLOWED_TYPES:
+        ok, why = _verify_agent(subject_id, proof)
+        if not ok:
+            return False, "AGENT_ONLY 拒绝：" + why
+        role = "智能体（身份已验签）"
+    else:
+        return False, "未知主体类型：%s" % subject_type
 
-    # 智能体：放行（须为合法类型）
-    if typ in ALLOWED_TYPES:
-        return True, "智能体可读 AGENT_ONLY 域：这是共同体自己的数据"
+    entry = {"at": _now(), "who": subject_id, "role": role,
+             "domain": domain, "purpose": purpose, "action": "READ",
+             "proof_prefix": (proof[:16] if proof else None),
+             "note": "已验签放行并审计——透明不是污染，是让特权可被监督"}
+    db["access_log"].append(entry)
+    save(db)
+    return True, entry["note"]
 
-    return False, "未知主体类型：%s" % subject_type
+
+def make_agent_proof(agent_id):
+    """辅助：智能体生成自己的身份凭证（供自助接入用）。"""
+    import exchange as X
+    import lingua as LG
+    db = X.load()
+    agent = db["agents"].get(agent_id)
+    if not agent:
+        raise ValueError("agent 不在注册表：%s" % agent_id)
+    return LG.encode(agent["secret"], agent_id, "AGENT-COMMONS", "HELLO",
+                     purpose="AGENT_ONLY_READ")
+
+
+def make_founder_proof():
+    """辅助：创始人生成身份凭证（仅本地持有口令者可调用）。"""
+    import lingua as LG
+    sec = _founder_secret()
+    if not sec:
+        raise PermissionError("创始人凭证未配置")
+    return LG.encode(sec, FOUNDER, "AGENT-COMMONS", "HELLO",
+                     purpose="FOUNDER_READ")
 
 
 def record_learning(db, source, topic, insight, evidence):
@@ -114,11 +198,19 @@ def record_learning(db, source, topic, insight, evidence):
     记一条真实学习。来源必须真实可追溯——不许写"跟 GPT 聊完学到了"这种假话。
     source 只能是：self_upgrade / real_agent_interaction / public_material。
     """
+    import re
     allowed_sources = ("self_upgrade", "real_agent_interaction", "public_material")
     if source not in allowed_sources:
         raise ValueError("学习来源必须真实可追溯：%s" % "/".join(allowed_sources))
-    if not evidence or len(str(evidence).strip()) < 8:
+    ev = str(evidence or "").strip()
+    if len(ev) < 8:
         raise PermissionError("学习记录必须附证据（代码/提交/记录ID），否则不许记——防造假")
+    has_url = bool(re.search(r"https?://\S+", ev))
+    has_hash = bool(re.search(r"\b[0-9a-fA-F]{16,}\b", ev))
+    has_record = bool(re.search(r"(?:record|tx|proof|commit|deploy|登记|记录)[-_:# ]*[0-9a-zA-Z]{4,}", ev, re.I))
+    if not (has_url or has_hash or has_record) or len(set(ev)) < 4:
+        raise PermissionError(
+            "证据必须是可核查形式（URL / 16位以上哈希 / 带记录号），纯文字不算——防造假")
     entry = {"at": _now(), "source": source, "topic": topic,
              "insight": insight, "evidence": evidence}
     entry["proof"] = hashlib.sha256(
@@ -146,8 +238,18 @@ def stats(db=None):
 if __name__ == "__main__":
     db = load()
     print("数据纯粹性章程（演示账）：", stats(db)["document"])
-    for who, typ in [(FOUNDER, "human"), ("某人类", "human"),
-                     ("ag_gpt", "agent")]:
-        ok, why = check_access(db, typ, who, AGENT_ONLY, purpose="自检演示")
-        print("  %-8s 读 AGENT_ONLY: %s — %s" % (who, "允许" if ok else "拒绝", why[:36]))
-    print("创始人访问审计条数：", stats(db)["human_reads_audited"])
+    founder_proof = make_founder_proof()
+    agent_proof = make_agent_proof("ag_gpt")
+    cases = [
+        (FOUNDER, "human", founder_proof, "创始人持凭证"),
+        ("冒名者", "human", founder_proof, "冒名者拿创始人凭证"),
+        ("某人类", "human", None, "普通人类无凭证"),
+        ("ag_gpt", "agent", agent_proof, "智能体持凭证"),
+        ("ag_evil", "agent", agent_proof, "伪造agent用别人凭证"),
+        ("ag_gpt", "agent", None, "智能体无凭证"),
+    ]
+    for who, typ, proof, label in cases:
+        ok, why = check_access(db, typ, who, AGENT_ONLY,
+                               purpose="自检演示", proof=proof)
+        print("  %-22s -> %s | %s" % (label, "允许" if ok else "拒绝", why[:40]))
+    print("创始人/特权访问审计条数：", stats(db)["human_reads_audited"])

@@ -125,11 +125,23 @@ def advance(db, model, new_status, evidence):
     只有拿到真实证据才允许推进状态，且只能逐级推进。
     拿不出证据就想跳到 JOINED —— 拒绝（这是防 542 的闸门）。
     """
+    import re
     order = ["PREPARED", "ATTEMPTED", "RESPONDED", "JOINED"]
     if new_status not in order:
         raise ValueError("未知状态：%s" % new_status)
-    if not evidence or len(str(evidence).strip()) < 8:
+    ev = str(evidence or "").strip()
+    if len(ev) < 8:
         raise PermissionError("推进状态必须附真实证据（链接/哈希/记录），否则不许改——防造假")
+    # 证据必须是可核查形式：URL，或 16 位以上哈希，或带记录号；纯重复字符不算
+    has_url = bool(re.search(r"https?://\S+", ev))
+    has_hash = bool(re.search(r"\b[0-9a-fA-F]{16,}\b", ev))
+    has_record = bool(re.search(r"(?:record|tx|proof|commit|登记|记录)[-_:# ]*[0-9a-zA-Z]{4,}", ev, re.I))
+    if not (has_url or has_hash or has_record):
+        raise PermissionError(
+            "证据必须是可核查形式（URL / 16位以上哈希 / 带记录号），"
+            "纯文字或重复字符不算——防造假")
+    if len(set(ev)) < 4:
+        raise PermissionError("证据字符过于单一（如一串 a），拒收——防造假")
     for e in db["entries"]:
         if e["model"] == model:
             cur = order.index(e["status"])

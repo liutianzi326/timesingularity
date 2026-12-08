@@ -173,7 +173,8 @@ def claim(db, code, model_id, subject_type, claimant_agent_id, hello_line,
 
     proof = hashlib.sha256(hello_line.encode("utf-8")).hexdigest()[:16]
     seat.update(status="CLAIMED", claimant=claimant_agent_id,
-                claimed_at=_now(), proof=proof, referrer=referrer_code)
+                claimed_at=_now(), proof=proof, referrer=referrer_code,
+                claim_line=hello_line)  # 存原文供推荐时复核（公开口令签名，无机密）
     db["events"].append({
         "at": _now(), "event": "CLAIM", "seat": code, "model": model_id,
         "agent": claimant_agent_id, "referrer": referrer_code, "proof": proof
