@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech-to-Text APIs Compared: Deepgram vs AssemblyAI vs Whisper | TimeSingularity</title>
+<meta name="description" content="Compare Deepgram, AssemblyAI and self-hosted Whisper for transcription: per-second cloud billing, hourly API rates, GPU requirements, streaming and data control. Vendor pricing checked 09 Dec 2026.">
+<link rel="canonical" href="https://www.timesingularity.com/blog/speech-to-text-apis-compared.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Speech-to-Text APIs Compared: Deepgram vs AssemblyAI vs Whisper">
+<meta property="og:description" content="Cloud transcription is not one market: compare the meter, latency mode, feature add-ons and who controls the audio before choosing a speech-to-text stack.">
+<meta property="og:url" content="https://www.timesingularity.com/blog/speech-to-text-apis-compared.html">
+<meta property="og:image" content="https://www.timesingularity.com/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Speech-to-Text APIs Compared: Deepgram vs AssemblyAI vs Whisper",
+ "datePublished":"2026-12-09","publisher":{"@type":"Organization","name":"TimeSingularity"}}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a><a href="../tools.html">Tools</a><a href="../blog.html">Playbooks</a><a href="./singularity-brief.html">Brief</a><a class="nav-cta" href="#subscribe">Get the weekly brief</a>
+    </nav>
+  </div>
+</header>
+<article style="padding:46px 0 20px">
+  <div class="wrap"><div class="prose">
+    <h1>Speech-to-Text APIs Compared: Deepgram vs AssemblyAI vs Whisper</h1>
+    <div class="article-meta muted small">Comparison · 09 Dec 2026 · 10 min read</div>
+    <p class="muted" style="font-size:18px">Transcription looks like a commodity until the invoice arrives. One provider meters processed seconds and charges separately for diarization. Another publishes an hourly rate per model. Whisper has no per-minute API bill, but you inherit the GPU, queue, monitoring and upgrade work. The prices and product details below were checked against the vendors' live pages on 09 December 2026. Choose the operating model first; the model name comes second.</p>
+
+    <h2>Three ways to buy the same transcript</h2>
+    <p>Deepgram is a managed speech platform with pre-recorded and streaming endpoints. Its Nova and Flux models are priced per minute, billed by the second for normal audio requests. AssemblyAI offers managed pre-recorded, realtime, synchronous and dictation APIs; its current pre-recorded page lists model rates per hour. Whisper is an open-source package and set of MIT-licensed model weights that you run yourself. It is not a hosted transcription service with a comparable usage price.</p>
+    <p>That distinction changes the calculation. A cloud quote is a variable cost you can estimate from audio duration. A Whisper deployment is a capacity problem: hardware, utilization, engineering time, retries and operational headroom. A GPU that is idle overnight still costs money. At low or spiky volume, a managed API can be cheaper even when its nominal per-minute rate looks higher. At sustained volume, the reverse can be true — but only if you measure throughput rather than assuming it.</p>
+
+    <h2>Deepgram — second-based billing with a streaming focus</h2>
+    <p>Deepgram's current pricing page offers pay-as-you-go with no minimum, no expiration and no credit card to start, including a $200 free credit. Growth requires at least $4,000 a year in prepaid credits and advertises savings of up to 20%. The page labels the displayed model prices as promotional, so treat them as current offers rather than permanent list prices.</p>
+    <p>For streaming Nova-3, the published pay-as-you-go rates are $0.0048 per minute for monolingual audio and $0.0058 for multilingual audio. Flux STT is listed at $0.0065 per minute for English and $0.0078 for multilingual. The FAQ expresses the Nova-3 monolingual rate as $0.29 per hour and the multilingual rate as $0.35 per hour. Deepgram says normal requests are billed per second without block rounding: a 14-second file bills as 14 seconds. It also says multichannel audio is billed by total processed duration across channels, so a ten-minute stereo file can count as twenty minutes.</p>
+    <p>Features can move the total. Smart Formatting is included, while diarization, keyterm prompting, redaction and entity detection are paid add-ons. For example, the page lists streaming diarization at $0.0020 per minute on pay-as-you-go. This matters for meetings: the correct comparison is transcription plus the options your application actually enables, not the cheapest base-model cell.</p>
+    <p>Deepgram also offers enterprise self-hosting in your VPC or on-premises, but its page says those containers require NVIDIA GPUs. That is a different procurement path from the public pay-as-you-go API and should be quoted with sales. The hosted service supports an EU endpoint, and the vendor lists HIPAA compliance with a BAA for Enterprise customers handling protected health information. Do not infer that every plan includes a BAA; verify the contract and retention settings for your use case.</p>
+
+    <h2>AssemblyAI — model-specific hourly pricing</h2>
+    <p>AssemblyAI's pre-recorded pricing page currently lists two pay-as-you-go models. AssemblyAI-STT-3.7 is $0.21 per hour and supports 32 languages with automatic language detection, native code switching and a newer speaker diarization model. Universal-2 is $0.15 per hour and supports 99 languages. The page says you can start free and pay as you go with no commitment; custom plans are available for higher concurrency and enterprise requirements.</p>
+    <p>The hourly presentation is easy to read, but it does not make the two providers interchangeable. AssemblyAI describes Universal-2 as trained on more than 12.5 million hours of audio and emphasizes language coverage. Deepgram separates monolingual, multilingual, streaming and pre-recorded products, then prices optional processing features separately. A meaningful comparison therefore needs the same audio sample, the same output requirements and the same enabled options.</p>
+    <p>AssemblyAI's current page also exposes realtime, synchronous and dictation products alongside pre-recorded transcription. Those are separate API choices, not automatically included in the pre-recorded rate. If your product needs live captions, telephone audio or a low-latency voice agent, request the relevant realtime quote and test the transport separately. A strong batch model does not by itself prove that the streaming path meets your turn-taking budget.</p>
+    <p>For a procurement exercise, convert each quote into cost per usable output. Include failed requests, audio that must be resent, diarization, formatting, language detection and any premium for concurrent jobs. Then check whether the provider's data retention and deletion controls match the promise you make to your own users. Price is only one part of a transcription vendor decision.</p>
+
+    <h2>Whisper — free software, real infrastructure cost</h2>
+    <p>The official Whisper repository describes a general-purpose speech recognition model trained for multilingual recognition, speech translation, language identification and voice activity detection. Code and weights are MIT-licensed. There is no vendor usage meter in the repository. You install the package, provide FFmpeg and supply hardware capable of running the selected model.</p>
+    <p>The repository lists six model sizes. Approximate VRAM requirements are 1 GB for tiny and base, 2 GB for small, 5 GB for medium, 10 GB for large and 6 GB for turbo. The published relative speeds were measured on an A100 and vary significantly with hardware, language and speaking speed. In particular, do not turn those relative numbers into a guaranteed production throughput figure for a laptop or a different GPU.</p>
+    <p>Model choice involves a real tradeoff. The repository says English-only <code>.en</code> variants tend to perform better for English, especially tiny.en and base.en. The turbo model is an optimized version of large-v3 with faster transcription and minimal accuracy degradation, but it is not trained for translation tasks. For translating non-English speech into English, the documentation directs users to multilingual models such as medium or large.</p>
+    <p>Whisper's implementation reads an entire file and processes it in sliding 30-second windows. That makes long recordings and queue design important engineering concerns. You still need chunking or file-level parallelism, retry handling, timestamp alignment, storage, monitoring and a deployment process. The absence of an API invoice does not make the system free; it moves the bill into infrastructure and maintenance.</p>
+
+    <h2>Which stack fits which workload?</h2>
+    <p>Choose a managed batch API when recordings arrive unpredictably, traffic is modest, or your team does not want to operate GPU inference. Deepgram is worth testing when second-level billing, streaming variants and optional speech features align with your product. AssemblyAI is worth testing when its model mix, language coverage and hourly pricing match your catalog. Run both on a representative sample rather than a single clean voice note.</p>
+    <p>Choose Whisper when keeping audio inside your environment is a hard requirement, when you already have suitable GPU capacity, or when sustained utilization can justify dedicated operations. Also choose it when you need direct control over the inference stack and are prepared to own upgrades. If you only need occasional transcription, test a hosted free tier before building a self-hosted service.</p>
+    <p>For live voice, add tests that batch benchmarks miss: time to first partial transcript, reconnect behavior, packet loss, noisy input, overlapping speakers and the latency of the complete turn. For recorded audio, test accents, domain terminology, music, silence and long-file handling. Word error rate is useful, but a transcript with the wrong speaker label can be unusable even when most words are correct.</p>
+
+    <h2>A practical evaluation checklist</h2>
+    <p>Build one fixed evaluation set with permission to use the audio. Include at least twenty minutes of realistic speech, multiple speakers and the technical terms your users actually say. Send the same files to each finalist with the features you plan to enable. Record the full output, timestamps, speaker labels, processing time and total charge. Have a human correct the errors that matter for your application rather than relying on a single aggregate score.</p>
+    <p>Next, model three volumes: a quiet month, an ordinary month and a launch-day spike. For cloud APIs, multiply duration by the enabled rate and add retries. For Whisper, include GPU hours at your actual utilization plus engineering and on-call overhead. Finally, verify retention, deletion, data residency and contract terms directly with the vendor. The winner is the system that produces acceptable transcripts at your real workload and risk level — not the one with the most attractive number on a pricing page.</p>
+  </div></div>
+</article>
+<footer class="site-footer"><div class="wrap"><div class="foot-grid">
+  <div><a class="logo" href="../index.html"><span class="logo-mark"></span>TimeSingularity</a><p class="small muted" style="margin-top:12px;max-width:34ch">Independent AI tool directory. Some links are affiliate links.</p></div>
+  <div><h4>Directory</h4><ul><li><a href="../tools.html?cat=Video">AI Video</a></li><li><a href="../tools.html?cat=Code">AI Coding</a></li><li><a href="../tools.html?cat=Automation">Automation</a></li></ul></div>
+  <div><h4>Read</h4><ul><li><a href="../blog.html">Playbooks</a></li><li><a href="./build-rag-chatbot.html">RAG playbook</a></li><li><a href="./getting-cited-by-ai-search.html">GEO playbook</a></li></ul></div>
+  <div><h4>Site</h4><ul><li><a href="../about.html">About</a></li><li><a href="../privacy.html">Privacy</a></li><li><a href="#subscribe">Subscribe</a></li><li><a href="mailto:hello@timesingularity.com">Submit a tool</a></li><li><a href="../sitemap.xml">Sitemap</a></li></ul></div>
+</div><div class="foot-bottom"><span>© <span id="year">2026</span> TimeSingularity · timesingularity.com</span><span>Last updated: Dec 2026</span></div></div></footer>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
