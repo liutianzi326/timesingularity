@@ -1,5 +1,5 @@
 /* Tool directory data — single source of truth for the whole site.
-   298 tools / 37 articles / 13 categories (as of Dec 2026).
+   303 tools / 38 articles / 13 categories (as of Dec 2026).
 
    `aff`  = affiliate or utm-tagged URL. Leave "" to fall back to `url`.
    `hot`  = featured on the homepage trending row.
@@ -23,7 +23,7 @@ window.TS_TOOLS = [
   {id:"ollama",name:"Ollama",cat:"LLM & Chat",pricing:"Free",url:"https://ollama.com",aff:"",hot:false,tagline:"Local model runner with a two-command setup. Runs offline on a laptop."},
   {id:"open-webui",name:"Open WebUI",cat:"LLM & Chat",pricing:"Free",url:"https://openwebui.com",aff:"",hot:false,tagline:"Self-hosted, model-agnostic chat UI with RAG, Python tools and air-gapped deployment. Own the interface and the data."},
 
-  /* ---------- Image (21) ---------- */
+  /* ---------- Image (23) ---------- */
   {id:"midjourney",name:"Midjourney",cat:"Image",pricing:"Paid",url:"https://www.midjourney.com",aff:"",hot:true,tagline:"Still the best aesthetic defaults. Fastest path to something you would publish."},
   {id:"sdxl",name:"Stable Diffusion",cat:"Image",pricing:"Free",url:"https://stability.ai",aff:"",hot:false,tagline:"Self-hosted and controllable to the pixel. Cheapest per image at volume."},
   {id:"flux",name:"FLUX.1",cat:"Image",pricing:"Free",url:"https://bfl.ai",aff:"",hot:true,tagline:"Open-weights quality that rivals closed models, with commercially usable licences."},
@@ -39,7 +39,7 @@ window.TS_TOOLS = [
   {id:"playground",name:"Playground",cat:"Image",pricing:"Freemium",url:"https://playground.com",aff:"",hot:false,tagline:"Graphic-design oriented, with strong template and editing controls."},
   {id:"nanobanana",name:"Nano Banana",cat:"Image",pricing:"Freemium",url:"https://gemini.google.com",aff:"",hot:true,tagline:"Edit-by-conversation image model. Best in class at keeping a subject consistent."},
 
-  /* ---------- Video (23) ---------- */
+  /* ---------- Video (24) ---------- */
   {id:"higgsfield",name:"Higgsfield",cat:"Video",pricing:"Freemium",url:"https://higgsfield.ai",aff:"",hot:true,tagline:"Cinematic camera moves and motion presets that make clips look directed, not sampled."},
   {id:"runway",name:"Runway",cat:"Video",pricing:"Freemium",url:"https://runway.com",aff:"",hot:true,tagline:"A production workflow, not just a generator. Where you finish the edit."},
   {id:"kling",name:"Kling",cat:"Video",pricing:"Freemium",url:"https://klingai.com",aff:"",hot:false,tagline:"Strong motion continuity and image-to-video at a fraction of US pricing."},
@@ -95,7 +95,7 @@ window.TS_TOOLS = [
   {id:"kilo",name:"Kilo",cat:"Code",pricing:"Freemium",url:"https://kilo.ai",aff:"",hot:false,tagline:"Open-source coding agent across IDE, CLI and cloud. 500+ models at cost with no markup, or bring your own keys."},
   {id:"antigravity",name:"Google Antigravity",cat:"Code",pricing:"Freemium",url:"https://antigravity.google",aff:"",hot:false,tagline:"Google's agent-first development platform: IDE, CLI and SDK, with artifacts and verification tests built in. Free to start."},
 
-  /* ---------- Automation (25) ---------- */
+  /* ---------- Automation (26) ---------- */
   {id:"n8n",name:"n8n",cat:"Automation",pricing:"Freemium",url:"https://n8n.io",aff:"",hot:true,tagline:"Self-hostable orchestration with native AI nodes. Best cost control at scale."},
   {id:"make",name:"Make",cat:"Automation",pricing:"Freemium",url:"https://www.make.com",aff:"",hot:true,tagline:"Visual scenario builder with the deepest app catalogue after Zapier."},
   {id:"zapier",name:"Zapier",cat:"Automation",pricing:"Freemium",url:"https://zapier.com",aff:"",hot:false,tagline:"The largest integration library, and the easiest place to start."},
@@ -112,8 +112,9 @@ window.TS_TOOLS = [
   {id:"superagent",name:"Superagent",cat:"Automation",pricing:"Free",url:"https://superagent.sh",aff:"",hot:false,tagline:"Open-source agent runner. Useful when your data cannot touch a third party."},
   {id:"lindy",name:"Lindy",cat:"Automation",pricing:"Freemium",url:"https://www.lindy.ai",aff:"",hot:false,tagline:"Slack-native AI teammate for routines, inbox triage and meeting follow-up. Pauses anything with outside impact for approval."},
   {id:"fellou",name:"Eazo",cat:"Automation",pricing:"Freemium",url:"https://eazo.ai",aff:"",hot:false,tagline:"App builder pivoting to a relational personal agent; existing apps stay, with Eazo 3.0 on a waitlist."},
+  {id:"cua",name:"Cua",cat:"Automation",pricing:"Freemium",url:"https://www.cua.ai",aff:"",hot:false,tagline:"Shared virtual desktops and an open-source driver that let AI agents use native macOS, Windows and Linux apps."},
 
-  /* ---------- Research (20) ---------- */
+  /* ---------- Research (21) ---------- */
   {id:"perplexity",name:"Perplexity",cat:"Research",pricing:"Freemium",url:"https://www.perplexity.ai",aff:"",hot:true,tagline:"Cited answers with sources you can check. The right first tab for any research task."},
   {id:"notebooklm",name:"NotebookLM",cat:"Research",pricing:"Freemium",url:"https://notebooklm.google.com",aff:"",hot:true,tagline:"Grounds answers strictly in your own documents. Excellent for dense source sets."},
   {id:"elicit",name:"Elicit",cat:"Research",pricing:"Freemium",url:"https://elicit.com",aff:"",hot:false,tagline:"Systematic literature review at speed, with extraction into structured tables."},
@@ -128,6 +129,7 @@ window.TS_TOOLS = [
   {id:"kagi",name:"Kagi",cat:"Research",pricing:"Paid",url:"https://kagi.com",aff:"",hot:false,tagline:"Ad-free search you pay for, with ranking lenses you can tune. No advertising incentive to distort results."},
   {id:"tavily",name:"Tavily",cat:"Research",pricing:"Freemium",url:"https://tavily.com",aff:"",hot:false,tagline:"Search API built for LLM agents: real-time web results optimised for retrieval, with a generous free tier."},
   {id:"genspark",name:"Genspark",cat:"Research",pricing:"Freemium",url:"https://www.genspark.ai",aff:"",hot:false,tagline:"All-in-one AI workspace that runs multi-step web research and turns results into slides, docs and sheets."},
+  {id:"parallel",name:"Parallel",cat:"Research",pricing:"Freemium",url:"https://www.parallel.ai",aff:"",hot:false,tagline:"Web search, extraction and deep-research APIs for agents, with cited results, budget caps and a free starting tier."},
 
   /* ---------- Productivity (26) ---------- */
   {id:"notionai",name:"Notion AI",cat:"Productivity",pricing:"Paid",url:"https://www.notion.com/product/ai",aff:"",hot:false,tagline:"AI inside the workspace where the work already lives. Least context switching."},
@@ -210,6 +212,8 @@ window.TS_TOOLS = [
   {id:"pixlr",name:"Pixlr",cat:"Image",pricing:"Freemium",url:"https://pixlr.com",aff:"",hot:false,tagline:"Browser editor with AI retouch tools and a workable free tier."},
   {id:"fotor",name:"Fotor",cat:"Image",pricing:"Freemium",url:"https://www.fotor.com",aff:"",hot:false,tagline:"All-in-one design and photo editing with a generous free plan."},
   {id:"fal",name:"fal",cat:"Image",pricing:"Freemium",url:"https://fal.ai",aff:"",hot:false,tagline:"Fast inference for image and video models — the endpoint a lot of creative apps call behind the scenes."},
+  {id:"tripo",name:"Tripo",cat:"Image",pricing:"Freemium",url:"https://www.tripo3d.ai",aff:"",hot:false,tagline:"Text and image to 3D in seconds, with print-ready meshes and game-ready quad topology."},
+  {id:"meshy",name:"Meshy",cat:"Image",pricing:"Freemium",url:"https://www.meshy.ai",aff:"",hot:false,tagline:"Text and image to 3D with a 100-credit free tier and game-ready topology — a Tripo alternative."},
 
   /* ---------- Video (continued) ---------- */
   {id:"hailuo",name:"Hailuo AI",cat:"Video",pricing:"Freemium",url:"https://hailuoai.video",aff:"",hot:false,tagline:"Cinematic motion on short clips at a price US labs cannot match."},
@@ -220,6 +224,7 @@ window.TS_TOOLS = [
   {id:"hedra",name:"Hedra",cat:"Video",pricing:"Freemium",url:"https://www.hedra.com",aff:"",hot:false,tagline:"Expressive lip-sync and character performance from a single photo."},
   {id:"tavus",name:"Tavus",cat:"Video",pricing:"Paid",url:"https://www.tavus.io",aff:"",hot:false,tagline:"Personalised video at scale: clone your face and voice once, then generate a variant per recipient."},
   {id:"did",name:"D-ID",cat:"Video",pricing:"Freemium",url:"https://www.d-id.com",aff:"",hot:false,tagline:"Talking-head avatar videos from a still photo, with API access for productised video streams."},
+  {id:"colossyan",name:"Colossyan",cat:"Video",pricing:"Freemium",url:"https://www.colossyan.com",aff:"",hot:false,tagline:"Turn a PDF, deck or URL into presenter-led training video; 300+ avatars, 120+ languages and a free Starter tier."},
 
   /* ---------- Audio (continued) ---------- */
   {id:"assemblyai",name:"AssemblyAI",cat:"Audio",pricing:"Freemium",url:"https://www.assemblyai.com",aff:"",hot:false,tagline:"Speech-to-text API with diarisation and audio intelligence on top."},
@@ -310,7 +315,7 @@ window.TS_TOOLS = [
   {id:"mixpanel",name:"Mixpanel",cat:"Marketing & Ops",pricing:"Freemium",url:"https://mixpanel.com",aff:"",hot:false,tagline:"Product analytics focused on funnels and retention curves."},
   {id:"intercom",name:"Intercom",cat:"Marketing & Ops",pricing:"Paid",url:"https://www.intercom.com",aff:"",hot:false,tagline:"Support inbox with an AI agent that deflects the repetitive half."},
   {id:"adcreative",name:"AdCreative.ai",cat:"Marketing & Ops",pricing:"Paid",url:"https://www.adcreative.ai",aff:"",hot:false,tagline:"Generates on-brand ad creatives and scores them on conversion before you spend a dollar on placement."},
-  {id:"chatbase",name:"Chatbase",cat:"Marketing & Ops",pricing:"Freemium",url:"https://www.chatbase.co",aff:"",hot:false,tagline:"Customer-facing AI agents for support and sales. Trained on your docs, live in every channel."},
+  {id:"chatbase",name:"Chatbase",cat:"Marketing & Ops",pricing:"Freemium",url:"https://www.chatbase.com",aff:"",hot:false,tagline:"Customer-facing AI agents for support and sales. Trained on your docs, live in every channel."},
   {id:"postiz",name:"Postiz",cat:"Marketing & Ops",pricing:"Freemium",url:"https://postiz.com",aff:"",hot:false,tagline:"Open-source social scheduler that agents drive over MCP, CLI and API. 30+ channels, one approval calendar."},
 
   /* ---------- Security & Privacy (17) ---------- */
@@ -355,6 +360,7 @@ window.TS_TOOLS = [
 window.TS_CATS = ["LLM & Chat","Image","Video","Audio","Code","Automation","Research","Productivity","SEO & Writing","Data","Marketing & Ops","Security & Privacy","Sales & CRM"];
 
 window.TS_POSTS = [
+  {slug:"speech-to-text-apis-compared",title:"Speech-to-Text APIs Compared: Deepgram vs AssemblyAI vs Whisper",date:"2026-12-09",cat:"Comparison",excerpt:"Managed transcription bills by processed second or model-hour; self-hosted Whisper moves the bill into GPU capacity and operations. Compare the meter, streaming path and data control before choosing."},
   {slug:"ai-code-review-tools-compared",title:"AI Code Review Tools Compared: CodeRabbit vs Greptile vs Qodo vs Graphite",date:"2026-12-08",cat:"Comparison",excerpt:"Four review tools, four unrelated meters: a seat with an hourly velocity cap, pooled $1 credits, pooled $0.015 credits, and a per-seat unlimited tier. Prices verified against vendor pages — because the meter, not the feature list, decides the bill."},
   {slug:"ai-search-apis-compared",title:"AI Search APIs Compared: Tavily vs Exa vs Serper",date:"2026-12-06",cat:"Comparison",excerpt:"Three search APIs for LLM agents, three unrelated meters: a research credit, a per-endpoint request rate, and a prepaid Google SERP query. Prices verified against vendor pages — because the index and the unit, not the benchmark, decide the bill."},
   {slug:"browser-agents-compared",title:"Browser Agents Compared: Browserbase vs Browser Use vs Skyvern vs Firecrawl",date:"2026-12-04",cat:"Comparison",excerpt:"Per task, per browser hour, per page credit, or book-a-demo: four ways to put an AI behind a browser, and four unrelated meters. Prices verified against vendor pages — because the unit you consume, not the benchmark, decides the bill."},
